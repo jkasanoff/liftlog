@@ -115,7 +115,7 @@ nav{justify-content:flex-end;margin:6px 0 14px}
 .sum{padding:6px 16px}.srow{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}.srow:first-child{border:0}.srow b{font-weight:600;text-align:right}
 .next{width:100%;min-height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-weight:600;font-size:16px;margin-top:4px}
 #fin[hidden]{display:none}
-.meds{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;font-weight:600;margin-top:6px;flex-wrap:wrap}
+.meds:empty{display:none}.meds{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;font-weight:600;margin-top:6px;flex-wrap:wrap}
 .meds .lock{color:var(--mute);font-weight:500}.meds .late{color:var(--red)}
 .meds .cut{margin-left:auto;font-size:13px;color:var(--mute);font-weight:500;display:flex;align-items:center;gap:6px}
 .meds input{width:auto;height:36px;font:600 15px Inter,sans-serif;padding:0 8px}
@@ -185,10 +185,12 @@ const nowHM=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinute
 function medsHTML(done){
   if(!S.cutoff)S.cutoff='10:00';
   const took=S.medsDate===today();
-  if(took)return `<span class="mk on">✓</span>Meds taken`;
+  if(took)return '';
   if(done)return `<button class="mk" data-a="meds" aria-label="Meds taken"></button>Meds unlocked`;
+  const [ch,cm]=S.cutoff.split(':').map(Number),hide=pad(Math.min(23,ch+2))+':'+pad(cm);
+  if(nowHM()<'04:00'||nowHM()>=hide)return '';
   const late=nowHM()>=S.cutoff;
-  return late?`<button class="mk" data-a="meds" aria-label="Meds taken"></button><span class="late">Past cutoff: meds anyway</span>`:`<span class="lock">Meds after Finish</span><span class="cut">cutoff <input type="time" id="cutoff" value="${esc(S.cutoff)}" aria-label="Meds cutoff"></span>`;
+  return late?`<button class="mk" data-a="meds" aria-label="Meds taken"></button><span class="late">${esc(S.cutoff)} passed: take meds</span>`:`<span class="lock">Meds after Finish</span><span class="cut">cutoff <input type="time" id="cutoff" value="${esc(S.cutoff)}" aria-label="Meds cutoff"></span>`;
 }
 function nightHTML(){
   const d=nightDone();
