@@ -339,7 +339,6 @@ function render(){
   const dtd=!!doneToday(),tp=dtd?(pos+6)%7:pos;
   $('#strip').innerHTML=SEQ.map((d,i)=>`<button class="cell${i<pos&&i!==tp?' past':''}${i===tp?' now':''}${i===peek?' peek':''}" data-a="peek" data-i="${i}">${d==='C'?'Cardio':d}<span>${i===tp?'today':dtd&&i===pos?'tomorrow':'day '+(i+1)}</span></button>`).join('')+`<div class="swap">Do instead${['A','B','C'].filter(d=>d!==day).map(d=>`<button class="chip sm" data-a="day" data-d="${d}">${d==='C'?'Cardio':d}</button>`).join('')}</div>`;
   $('#night').hidden=!showNight;$('#nightb').classList.toggle('on',showNight);$('#nightb').setAttribute('aria-expanded',showNight);if(showNight)$('#night').innerHTML=nightHTML();
-  $('#meds').innerHTML=medsHTML(!!doneToday());
   const dt=doneToday();if(dt&&peek==null){renderDone(dt);return}
   let done=0,tot=1;
   const stc=`<section class="ex stc${S.cur.stretch?' fin':''}"><div class="row"><h2>Stretch</h2><button class="chk${S.cur.stretch?' on':''}" data-a="stretch" aria-pressed="${!!S.cur.stretch}" aria-label="Stretch done">${S.cur.stretch?'✓':''}</button></div></section>`;
