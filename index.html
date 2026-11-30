@@ -141,7 +141,7 @@ nav{justify-content:flex-end;margin:6px 0 14px}
 <svg class="ring" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="34" fill="none" stroke="var(--line)" stroke-width="12"/><circle class="p" cx="42" cy="42" r="34" fill="none" stroke="var(--red)" stroke-width="12" stroke-dasharray="213.6" stroke-dashoffset="213.6" transform="rotate(-90 42 42)"/><circle cx="42" cy="42" r="10" fill="var(--line)"/><text id="rtxt" x="42" y="49" text-anchor="middle"></text></svg>
 </header>
 <div id="meds" class="meds"></div>
-<nav><button class="chip sm" data-a="night" id="nightb" aria-expanded="false">Tonight</button><button class="chip sm" data-a="week" id="wk" aria-expanded="false">Week</button><button class="chip sm" data-a="cal" id="calb" aria-expanded="false">Calendar</button><button class="chip sm" data-a="unit" id="unit">lb</button><button class="chip sm" data-a="more" id="moreb" aria-expanded="false">More</button></nav><div id="strip" class="strip" hidden></div><div id="cal" class="cal" hidden></div><div id="night" class="night" hidden></div><div id="more" class="night" hidden></div>
+<nav><button class="chip sm" data-a="night" id="nightb" aria-expanded="false">Tonight</button><button class="chip sm" data-a="week" id="wk" aria-expanded="false">Week</button><button class="chip sm" data-a="cal" id="calb" aria-expanded="false">Calendar</button><button class="chip sm" data-a="more" id="moreb" aria-expanded="false">More</button></nav><div id="strip" class="strip" hidden></div><div id="cal" class="cal" hidden></div><div id="night" class="night" hidden></div><div id="more" class="night" hidden></div>
 <main id="list"></main>
 <div id="sync"></div><div class="credit">Exercise illustrations: <a href="https://github.com/everkinetic/data" target="_blank" rel="noopener">Everkinetic</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>, cropped and resized</div>
 </div>
@@ -336,7 +336,6 @@ function render(){
   $('#strip').hidden=!showWeek;$('#wk').setAttribute('aria-expanded',showWeek);$('#wk').classList.toggle('on',showWeek);
   const dtd=!!doneToday(),tp=dtd?(pos+6)%7:pos;
   $('#strip').innerHTML=SEQ.map((d,i)=>`<button class="cell${i<pos&&i!==tp?' past':''}${i===tp?' now':''}${i===peek?' peek':''}" data-a="peek" data-i="${i}">${d==='C'?'Cardio':d}<span>${i===tp?'today':dtd&&i===pos?'tomorrow':'day '+(i+1)}</span></button>`).join('')+`<div class="swap">Do instead${['A','B','C'].filter(d=>d!==day).map(d=>`<button class="chip sm" data-a="day" data-d="${d}">${d==='C'?'Cardio':d}</button>`).join('')}</div>`;
-  $('#unit').textContent=S.unit;
   $('#night').hidden=!showNight;$('#nightb').classList.toggle('on',showNight);$('#nightb').setAttribute('aria-expanded',showNight);if(showNight)$('#night').innerHTML=nightHTML();
   $('#meds').innerHTML=medsHTML(!!doneToday());
   const dt=doneToday();if(dt&&peek==null){renderDone(dt);return}
@@ -435,7 +434,7 @@ function moreHTML(){
   let rem;
   if(!('serviceWorker' in navigator)||!('PushManager' in window))rem=standalone?'<p class="mut">Notifications not supported on this device.</p>':'<p class="mut">Add to Home Screen first: Share → Add to Home Screen. Then open it from the icon.</p>';
   else rem=`<div class="mrow"><span>Wake-up time</span><input type="time" id="waket" value="${esc(S.wake||'07:00')}"></div><button class="next" data-a="sub">${perm==='granted'?'Update reminder':'Turn on reminder'}</button>${code?`<p class="mut">Send me this code once:</p><textarea readonly id="codebox">${esc(code)}</textarea><button class="next" data-a="copycode">Copy code</button>`:''}`;
-  return `<h3>Reminder</h3>${rem}<h3>Backup</h3><button class="next" data-a="export">Copy backup</button><button class="next" data-a="impopen">Import backup</button>${importOpen?`<textarea id="impbox" placeholder="Paste backup"></textarea><button class="next" data-a="import">Import</button>`:''}`;
+  return `<h3>Units</h3><button class="next" data-a="unit">Weights in ${S.unit} · switch to ${S.unit==='lb'?'kg':'lb'}</button><h3>Reminder</h3>${rem}<h3>Backup</h3><button class="next" data-a="export">Copy backup</button><button class="next" data-a="impopen">Import backup</button>${importOpen?`<textarea id="impbox" placeholder="Paste backup"></textarea><button class="next" data-a="import">Import</button>`:''}`;
 }
 async function subscribe(){
   try{
@@ -459,7 +458,8 @@ document.addEventListener('click',e=>{
 });
 const _render=render;render=function(){_render();const m=$('#more');m.hidden=!showMore;$('#moreb').classList.toggle('on',showMore);$('#moreb').setAttribute('aria-expanded',showMore);if(showMore)m.innerHTML=moreHTML()};
 render();
-if(!S.seeded&&!S.log.length){fetch('seed.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(o=>{if(o&&o.cur&&Array.isArray(o.log)&&!S.log.length){const keep=S.wake;S=o;if(keep)S.wake=keep;S.seeded=1;roll();save();render();toast('Loaded '+S.log.length+' past session'+(S.log.length===1?'':'s'),false)}}).catch(()=>{})}
+function trySeed(){if(!S.seeded&&!S.log.length)fetch('seed.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(o=>{if(o&&o.cur&&Array.isArray(o.log)&&!S.log.length){const keep=S.wake;S=o;if(keep)S.wake=keep;S.seeded=1;roll();save();render();toast('Loaded '+S.log.length+' past session'+(S.log.length===1?'':'s'),false)}}).catch(()=>{})}
+trySeed();document.addEventListener('visibilitychange',()=>{if(!document.hidden)trySeed()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 }
