@@ -435,7 +435,7 @@ function moreHTML(){
   let rem;
   if(!('serviceWorker' in navigator)||!('PushManager' in window))rem=standalone?'<p class="mut">Notifications not supported on this device.</p>':'<p class="mut">Add to Home Screen first: Share → Add to Home Screen. Then open it from the icon.</p>';
   else rem=`<div class="mrow"><span>Wake-up time</span><input type="time" id="waket" value="${esc(S.wake||'07:00')}"></div><button class="next" data-a="sub">${perm==='granted'?'Update reminder':'Turn on reminder'}</button>${code?`<p class="mut">Send me this code once:</p><textarea readonly id="codebox">${esc(code)}</textarea><button class="next" data-a="copycode">Copy code</button>`:''}`;
-  return `<h3>Units</h3><button class="next" data-a="unit">Weights in ${S.unit} · switch to ${S.unit==='lb'?'kg':'lb'}</button><h3>Reminder</h3>${rem}<h3>Backup</h3><button class="next" data-a="export">Copy backup</button><button class="next" data-a="impopen">Import backup</button>${importOpen?`<textarea id="impbox" placeholder="Paste backup"></textarea><button class="next" data-a="import">Import</button>`:''}`;
+  return `<button class="next" data-a="refresh">Refresh app · version ${VER}</button><h3>Units</h3><button class="next" data-a="unit">Weights in ${S.unit} · switch to ${S.unit==='lb'?'kg':'lb'}</button><h3>Reminder</h3>${rem}<h3>Backup</h3><button class="next" data-a="export">Copy backup</button><button class="next" data-a="impopen">Import backup</button>${importOpen?`<textarea id="impbox" placeholder="Paste backup"></textarea><button class="next" data-a="import">Import</button>`:''}`;
 }
 async function subscribe(){
   try{
@@ -452,6 +452,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='more'){showMore=!showMore;render()}
   else if(a==='sub')subscribe();
+  else if(a==='refresh')hardRefresh();
   else if(a==='copycode'){navigator.clipboard.writeText(code).then(()=>toast('Copied',false),()=>{const t=$('#codebox');t.select()})}
   else if(a==='export'){navigator.clipboard.writeText(JSON.stringify(S)).then(()=>toast('Backup copied',false),()=>toast('Copy failed',false))}
   else if(a==='impopen'){importOpen=!importOpen;render()}
@@ -459,6 +460,10 @@ document.addEventListener('click',e=>{
 });
 const _render=render;render=function(){_render();const m=$('#more');m.hidden=!showMore;$('#moreb').classList.toggle('on',showMore);$('#moreb').setAttribute('aria-expanded',showMore);if(showMore)m.innerHTML=moreHTML()};
 render();
+const VER='20261130-232248';
+function checkUpdate(){fetch('version.txt',{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{if(v&&v.trim()!==VER){save();location.reload()}}).catch(()=>{})}
+checkUpdate();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
+async function hardRefresh(){try{save();if(window.caches){for(const k of await caches.keys())await caches.delete(k)}if(navigator.serviceWorker){for(const r of await navigator.serviceWorker.getRegistrations())await r.update()}}catch(e){}location.reload()}
 function trySeed(){if(!S.seeded&&!S.log.length)fetch('seed.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(o=>{if(o&&o.cur&&Array.isArray(o.log)&&!S.log.length){const keep=S.wake;S=o;if(keep)S.wake=keep;S.seeded=1;roll();save();render();toast('Loaded '+S.log.length+' past session'+(S.log.length===1?'':'s'),false)}}).catch(()=>{})}
 trySeed();document.addEventListener('visibilitychange',()=>{if(!document.hidden)trySeed()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
