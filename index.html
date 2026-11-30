@@ -459,6 +459,7 @@ document.addEventListener('click',e=>{
 });
 const _render=render;render=function(){_render();const m=$('#more');m.hidden=!showMore;$('#moreb').classList.toggle('on',showMore);$('#moreb').setAttribute('aria-expanded',showMore);if(showMore)m.innerHTML=moreHTML()};
 render();
+if(!S.seeded&&!S.log.length){fetch('seed.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(o=>{if(o&&o.cur&&Array.isArray(o.log)&&!S.log.length){const keep=S.wake;S=o;if(keep)S.wake=keep;S.seeded=1;roll();save();render();toast('Loaded '+S.log.length+' past session'+(S.log.length===1?'':'s'),false)}}).catch(()=>{})}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 }
