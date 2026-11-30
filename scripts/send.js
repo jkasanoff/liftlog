@@ -9,7 +9,8 @@ const toMin=t=>{const [h,m]=t.split(':').map(Number);return h*60+m};
 const diff=toMin(now)-toMin(cfg.time);
 console.log({date,now,time:cfg.time,last,diff});
 if(last===date||diff<0||diff>180){console.log('not sending');process.exit(0)}
-webpush.setVapidDetails('mailto:liftlog@example.com',cfg.vapidPublic,process.env.VAPID_PRIVATE);
+const k=JSON.parse(fs.readFileSync('.vapid/keys.json','utf8'));
+webpush.setVapidDetails('mailto:liftlog@example.com',k.publicKey,k.privateKey);
 const payload=JSON.stringify({title:'Gym, then meds',body:'Today’s workout is ready. Open Lift Log.'});
 Promise.allSettled(cfg.subs.map(s=>webpush.sendNotification(s,payload))).then(r=>{
   r.forEach(x=>console.log(x.status,x.reason&&x.reason.statusCode));

@@ -427,7 +427,7 @@ setInterval(tick,250);
 if(roll())save();
 render();
 let showMore=false,importOpen=false,code='';
-const VAPID='BB5y0_d6k6QFHO1uLOcQHXu-IUAXYhwIdkVveSczYvHGUnAXRyRcW1j1qYo-UJJ0bYyhWKJIPIjkHC4tuyBO8tw';
+
 const b64u=s=>{const p='='.repeat((4-s.length%4)%4);const b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
 function moreHTML(){
   const perm=('Notification' in window)?Notification.permission:'unsupported';
@@ -443,7 +443,7 @@ async function subscribe(){
     const p=await Notification.requestPermission();if(p!=='granted'){toast('Notifications blocked',false);return}
     const reg=await navigator.serviceWorker.ready;
     let sub=await reg.pushManager.getSubscription();
-    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});
+    if(!sub){const r=await fetch('vapid-public.txt',{cache:'no-store'});if(!r.ok)throw new Error('reminder key not ready yet, try again in 10 minutes');const key=(await r.text()).trim();sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(key)})}
     code=btoa(JSON.stringify({sub:sub.toJSON(),time:t,tz:Intl.DateTimeFormat().resolvedOptions().timeZone}));
     render();
   }catch(e){toast('Could not turn on: '+(e&&e.message||e),false)}
