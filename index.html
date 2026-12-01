@@ -134,7 +134,7 @@ nav{justify-content:flex-end;margin:6px 0 14px}
 #more .next{margin:6px 0}
 .drop{display:flex;align-items:center;gap:12px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin-bottom:12px;text-align:left}
 .dpic{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;color:var(--ink);background:radial-gradient(circle,color-mix(in srgb,var(--g) 55%,transparent),transparent 70%);flex:none}
-.dpic svg{filter:blur(1.5px);opacity:.9}
+.dpic svg{filter:blur(4px);opacity:.85}
 @media(prefers-reduced-motion:no-preference){.dpic{animation:pulse 2.4s ease-in-out infinite}@keyframes pulse{50%{box-shadow:0 0 22px color-mix(in srgb,var(--g) 60%,transparent)}}}
 .dtx{flex:1;display:flex;flex-direction:column}.dtx b{font-size:16px}.dtx small{font-size:13px;color:var(--mute)}
 .dcount{font:600 14px Inter,sans-serif;color:var(--mute)}
@@ -337,7 +337,7 @@ function ensureDrop(){if(!S.nextDrop||!IT[S.nextDrop]){S.nextDrop=rollDrop();sav
 function grantDrop(){ensureDrop();const id=S.nextDrop;(S.loot||(S.loot=[])).push({id,date:today()});S.nextDrop=rollDrop();return id}
 function teaser(label,sub){
   ensureDrop();const it=IT[S.nextDrop];
-  return `<button class="drop" data-a="lootopen" style="--g:${RAR[it.t][1]}"><span class="dpic">${icon(it,44,true)}</span><span class="dtx"><b>${label}</b><small>${sub}</small></span><span class="dcount">${owned().size}/${ITEMS.length}</span></button>`;
+  return `<button class="drop" data-a="lootopen" style="--g:${RAR[it.t][1]}"><span class="dpic">${icon(it,40,true)}</span><span class="dtx"><b>${label}</b><small>${sub}</small></span><span class="dcount">${owned().size}/${ITEMS.length}</span></button>`;
 }
 function applyTheme(){
   const it=S.theme&&IT[S.theme],r=document.documentElement;
@@ -559,7 +559,7 @@ document.addEventListener('click',e=>{
 });
 const _render=render;render=function(){_render();const m=$('#more');m.hidden=!showMore;$('#moreb').classList.toggle('on',showMore);$('#moreb').setAttribute('aria-expanded',showMore);if(showMore)m.innerHTML=moreHTML()};
 render();
-const VER='20261130-234056';
+const VER='20261130-234013';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=v&&v.trim();if(!v||v===VER)return;let done='';try{done=localStorage.getItem('reloadedFor')||''}catch(e){}if(done===v)return;try{localStorage.setItem('reloadedFor',v)}catch(e){}save();location.reload()}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 async function hardRefresh(){try{save();if(window.caches){for(const k of await caches.keys())await caches.delete(k)}if(navigator.serviceWorker){for(const r of await navigator.serviceWorker.getRegistrations())await r.update()}}catch(e){}location.reload()}
