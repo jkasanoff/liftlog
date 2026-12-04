@@ -291,6 +291,11 @@ function lapseCard(){
   const q=missed===1?QL[h%2]:QL[2+h%2];
   return qHTML([missed===1?'Missed yesterday':`Missed: ${missed} days`,`Last streak: ${run}`,`Best: ${best}`],q);
 }
+const QF=[["The Iron never lies to you.", "Henry Rollins, Iron and the Soul"], ["The last three or four reps is what makes the muscle grow.", "Arnold Schwarzenegger, Pumping Iron"], ["Rest at the end, not in the middle.", "Kobe Bryant"], ["How we spend our days is, of course, how we spend our lives.", "Annie Dillard, The Writing Life"], ["Strong people are harder to kill than weak people, and more useful in general.", "Mark Rippetoe"], ["Be so good they can’t ignore you.", "Steve Martin"], ["If you have a body, you are an athlete.", "Bill Bowerman"], ["Light weight, baby!", "Ronnie Coleman"]];
+function finishCard(){
+  if(!S.fq||S.fq.date!==today())return '';
+  const st=streak();return qHTML([st>=2?`Streak: ${st} days`:'Workout done'],QF[S.fq.i%QF.length]);
+}
 function cheerCard(){
   const rs=runs();if(!rs.length)return '';
   const st=streak();if(st<2)return '';
@@ -361,7 +366,7 @@ function renderDone(e){
   if(e.day==='C')rows.push(['Cardio',e.cardio?esc(e.cardio)+' min':'—']);
   xs.forEach(x=>{const a=e.sets[x.id]||[];rows.push([esc(x.n),a.length?a.map(t=>esc(fmt(t.w))+'×'+esc(t.r)).join(', '):'—'])});
   const nx=S.cur.day;
-  $('#list').innerHTML=cheerCard()+`<section class="ex sum">${rows.map((r,i)=>i===0?`<button class="srow sbtn" data-a="dstretch"><span>${r[0]}</span><b>${r[1]}</b></button>`:`<div class="srow"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}<button class="reopen" data-a="reopen">Reopen today</button></section><button class="next" data-a="peek" data-i="${S.idx%7}" data-force="1">Tomorrow: ${nx==='C'?'Cardio':'Day '+nx} ›</button>`+(showNight?'':`<section class="night inl">${nightHTML()}</section>`);
+  $('#list').innerHTML=(cheerCard()||finishCard())+`<section class="ex sum">${rows.map((r,i)=>i===0?`<button class="srow sbtn" data-a="dstretch"><span>${r[0]}</span><b>${r[1]}</b></button>`:`<div class="srow"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}<button class="reopen" data-a="reopen">Reopen today</button></section><button class="next" data-a="peek" data-i="${S.idx%7}" data-force="1">Tomorrow: ${nx==='C'?'Cardio':'Day '+nx} ›</button>`+(showNight?'':`<section class="night inl">${nightHTML()}</section>`);
   $('#fin').hidden=true;
 }
 function render(){
@@ -400,7 +405,7 @@ function finish(extra){
   peek=null;
   undoSnap=JSON.stringify(S);
   const e={date:S.cur.date,day:S.cur.day,sets:S.cur.sets,stretch:!!S.cur.stretch,cardio:S.cur.cardio||0};
-  if(Object.values(e.sets).some(a=>a.length)||e.stretch||e.cardio)S.log.push(e);
+  if(Object.values(e.sets).some(a=>a.length)||e.stretch||e.cardio)S.log.push(e);if(Math.random()<.35)S.fq={date:e.date,i:Math.floor(Math.random()*1e6)};
   S.idx++;S.cur=newCur();rest=0;
   save();render();window.scrollTo(0,0);
   toast('Logged. Next: '+(S.cur.day==='C'?'Cardio':S.cur.day),true);
@@ -501,7 +506,7 @@ document.addEventListener('click',e=>{
 });
 const _render=render;render=function(){_render();const m=$('#more');m.hidden=!showMore;$('#moreb').classList.toggle('on',showMore);$('#moreb').setAttribute('aria-expanded',showMore);if(showMore)m.innerHTML=moreHTML()};
 render();
-const VER='20261204-141543';
+const VER='20261204-150131';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=v&&v.trim();if(!v||v===VER)return;let done='';try{done=localStorage.getItem('reloadedFor')||''}catch(e){}if(done===v)return;try{localStorage.setItem('reloadedFor',v)}catch(e){}save();location.reload()}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 async function hardRefresh(){try{save();if(window.caches){for(const k of await caches.keys())await caches.delete(k)}if(navigator.serviceWorker){for(const r of await navigator.serviceWorker.getRegistrations())await r.update()}}catch(e){}location.reload()}
