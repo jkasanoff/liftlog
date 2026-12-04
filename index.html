@@ -139,6 +139,21 @@ body{isolation:isolate}
 .sbtn{width:100%;background:none;border:0;padding:10px 0;font:inherit;color:inherit;text-align:left}.reopen{background:none;border:0;color:var(--mute);font-size:13px;padding:10px 0 4px;min-height:40px}
 .lapse{border:1.5px solid var(--line);border-left:4px solid var(--red);border-radius:14px;padding:12px 16px;margin-bottom:12px;background:var(--card)}
 .lst{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--mute);margin-bottom:8px}.lst span:first-child{color:var(--ink);font-weight:600}.lapse blockquote{margin:0;font-size:17px;line-height:1.4}.lapse cite{display:block;font-style:normal;font-size:13px;color:var(--mute);margin-top:4px}
+.pillw{display:flex;flex-direction:column;align-items:center;margin:6px 0 16px}
+.pill{position:relative;width:96px;height:96px;border:0;padding:0;background:none;display:flex;gap:3px;filter:drop-shadow(0 6px 14px rgba(40,90,220,.35))}
+.ph{flex:1;height:100%;background:radial-gradient(circle at 70% 30%,#8fb4ff,#3f74f0 60%,#2a55c9);transition:transform .6s cubic-bezier(.2,.8,.3,1),opacity .6s}
+.ph.l{border-radius:48px 0 0 48px;background:radial-gradient(circle at 110% 30%,#8fb4ff,#3f74f0 55%,#2a55c9)}
+.ph.r{border-radius:0 48px 48px 0;background:radial-gradient(circle at 10% 30%,#8fb4ff,#3f74f0 55%,#2a55c9)}
+.pill:active .ph{transform:scale(.94)}
+.pill.pop .ph.l{transform:translate(-46px,10px) rotate(-35deg);opacity:0}
+.pill.pop .ph.r{transform:translate(46px,10px) rotate(35deg);opacity:0}
+.spark{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#6f9bff;opacity:0}
+.pill.pop .spark{animation:spark .7s ease-out forwards}
+@keyframes spark{0%{opacity:1;transform:rotate(var(--a)) translateX(0)}100%{opacity:0;transform:rotate(var(--a)) translateX(64px)}}
+.taken{width:96px;height:96px;border-radius:50%;background:#3f74f0;color:#fff;display:grid;place-items:center;font-size:40px;animation:in .4s cubic-bezier(.2,1.6,.4,1)}
+@keyframes in{from{transform:scale(.4);opacity:0}}
+.pcap{font-size:14px;color:var(--mute);margin-top:8px}
+@media(prefers-reduced-motion:reduce){.ph,.pill.pop .spark,.taken{transition:none;animation:none}}
 #sync{font-size:12px;color:var(--mute);text-align:center;margin-top:8px}
 @media(prefers-reduced-motion:no-preference){.ring .p{transition:stroke-dashoffset .4s ease}}
 @media(max-width:380px){h1{font-size:40px}.sug .num{font-size:38px}}
@@ -355,6 +370,11 @@ function doneToday(){
   if(Object.values(S.cur.sets).some(a=>a.length)||S.cur.stretch||S.cur.cardio)return null;
   return e;
 }
+const RMQ2=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function pillHTML(){
+  if(S.medsDate===today())return '<div class="pillw"><div class="taken">✓</div><div class="pcap">Meds taken</div></div>';
+  return `<div class="pillw"><button class="pill" data-a="pill" aria-label="Meds taken"><span class="ph l"></span><span class="ph r"></span>${[0,45,90,135,180,225,270,315].map(a=>`<i class="spark" style="--a:${a}deg"></i>`).join('')}</button><div class="pcap">Meds</div></div>`;
+}
 function renderDone(e){
   const xs=EX[e.day]||[];
   $('#title').textContent=e.day==='C'?'Cardio':'Day '+e.day;
@@ -366,7 +386,7 @@ function renderDone(e){
   if(e.day==='C')rows.push(['Cardio',e.cardio?esc(e.cardio)+' min':'—']);
   xs.forEach(x=>{const a=e.sets[x.id]||[];rows.push([esc(x.n),a.length?a.map(t=>esc(fmt(t.w))+'×'+esc(t.r)).join(', '):'—'])});
   const nx=S.cur.day;
-  $('#list').innerHTML=(cheerCard()||finishCard())+`<section class="ex sum">${rows.map((r,i)=>i===0?`<button class="srow sbtn" data-a="dstretch"><span>${r[0]}</span><b>${r[1]}</b></button>`:`<div class="srow"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}<button class="reopen" data-a="reopen">Reopen today</button></section><button class="next" data-a="peek" data-i="${S.idx%7}" data-force="1">Tomorrow: ${nx==='C'?'Cardio':'Day '+nx} ›</button>`;
+  $('#list').innerHTML=pillHTML()+(cheerCard()||finishCard())+`<section class="ex sum">${rows.map((r,i)=>i===0?`<button class="srow sbtn" data-a="dstretch"><span>${r[0]}</span><b>${r[1]}</b></button>`:`<div class="srow"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}<button class="reopen" data-a="reopen">Reopen today</button></section><button class="next" data-a="peek" data-i="${S.idx%7}" data-force="1">Tomorrow: ${nx==='C'?'Cardio':'Day '+nx} ›</button>`;
   $('#fin').hidden=true;
 }
 function render(){
@@ -455,6 +475,7 @@ document.addEventListener('click',e=>{
   if(a==='meds'){S.medsDate=today();save();render();return}
   if(a==='dstretch'){const e=doneToday();if(e){e.stretch=!e.stretch;save();render()}return}
   if(a==='reopen'){const e=doneToday();if(e){S.log.pop();S.idx=Math.max(0,S.idx-1);S.cur={day:e.day,date:e.date,sets:e.sets||{},extra:{},stretch:!!e.stretch,cardio:e.cardio||0,started:1};save();render()}return}
+  if(a==='pill'){if(b.classList.contains('pop'))return;b.classList.add('pop');setTimeout(()=>{S.medsDate=today();save();render()},RMQ2?0:650);return}
   if(a==='unpeek'){peek=null;render();return}
   if(a==='cal'){showCal=!showCal;render();return}
   if(a==='calnav'){let [y,m]=calM;m+=+b.dataset.d;if(m<0){m=11;y--}if(m>11){m=0;y++}calM=[y,m];render();return}
@@ -506,7 +527,7 @@ document.addEventListener('click',e=>{
 });
 const _render=render;render=function(){_render();const m=$('#more');m.hidden=!showMore;$('#moreb').classList.toggle('on',showMore);$('#moreb').setAttribute('aria-expanded',showMore);if(showMore)m.innerHTML=moreHTML()};
 render();
-const VER='20261204-150236';
+const VER='20261204-150402';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=v&&v.trim();if(!v||v===VER)return;let done='';try{done=localStorage.getItem('reloadedFor')||''}catch(e){}if(done===v)return;try{localStorage.setItem('reloadedFor',v)}catch(e){}save();location.reload()}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 async function hardRefresh(){try{save();if(window.caches){for(const k of await caches.keys())await caches.delete(k)}if(navigator.serviceWorker){for(const r of await navigator.serviceWorker.getRegistrations())await r.update()}}catch(e){}location.reload()}
