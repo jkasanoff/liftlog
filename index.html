@@ -156,6 +156,13 @@ body{isolation:isolate}
 @keyframes in{from{transform:scale(.4);opacity:0}}
 .pcap{font-size:14px;color:var(--mute);margin-top:8px}
 
+.prot .exh{align-items:center}.ptot{font-size:15px;color:var(--mute)}.ptot b{font:700 26px 'Barlow Condensed',sans-serif;color:var(--ink)}
+.pbar{height:6px;border-radius:3px;background:var(--line);margin:8px 0 10px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--blue);border-radius:3px}
+.padd{display:flex;gap:8px;margin-bottom:4px}.padd input{font:500 16px Inter,sans-serif}
+.prow{display:flex;align-items:center;gap:8px;min-height:44px;border-top:1px solid var(--line)}
+.pn{flex:1;font-size:15px}.pn small{display:block;font-size:12px;color:var(--mute)}
+.pg{background:none;border:0;font:600 17px 'Barlow Condensed',sans-serif;color:var(--ink);min-height:40px;padding:0 6px}
+.pgi{width:80px;height:38px;font-size:17px}
 #sync{font-size:12px;color:var(--mute);text-align:center;margin-top:8px}
 @media(prefers-reduced-motion:no-preference){.ring .p{transition:stroke-dashoffset .4s ease}}
 @media(max-width:380px){h1{font-size:40px}.sug .num{font-size:38px}}
@@ -322,6 +329,286 @@ function cheerCard(){
   if(!isBest&&!mile&&!(st>=3&&h%5===0))return '';
   return qHTML([isBest?`New best: ${st} days`:`Streak: ${st} days`],QP[h%QP.length]);
 }
+const FOODS=`chicken breast|53|31
+grilled chicken|35|31
+chicken thigh|25|26
+rotisserie chicken|45|
+chicken tenders|30|
+chicken nuggets|15|
+chicken wings|36|
+fried chicken|40|
+chicken salad sandwich|25|
+chicken sandwich|30|
+chicken caesar salad|35|
+chicken caesar wrap|32|
+chicken burrito|40|
+chicken burrito bowl|45|
+chipotle chicken bowl|50|
+chicken quesadilla|40|
+chicken parm|45|
+chicken stir fry|30|
+chicken noodle soup|15|
+chicken shawarma|35|
+chicken tikka masala|35|
+butter chicken|30|
+chicken curry|30|
+chicken wrap|30|
+chicken fajitas|35|
+chicken fried rice|25|
+chicken pad thai|30|
+chicken teriyaki|35|
+chicken and rice|40|
+turkey sandwich|28|
+turkey burger|25|
+ground turkey|22|27
+deli turkey|15|17
+turkey club|30|
+steak|60|26
+ribeye|55|24
+sirloin|50|28
+filet mignon|45|28
+burger|25|
+hamburger|25|
+cheeseburger|30|
+double cheeseburger|45|
+big mac|25|
+ground beef|28|26
+meatballs|20|
+beef jerky|9|33
+roast beef sandwich|30|
+philly cheesesteak|40|
+cheesesteak|40|
+beef tacos|25|
+tacos|20|
+beef burrito|35|
+chili|25|
+pot roast|40|
+brisket|40|28
+pulled pork sandwich|30|
+pulled pork|30|25
+pork chop|35|27
+pork tenderloin|30|26
+bacon|9|
+ham|15|18
+sausage|10|
+breakfast sausage|10|
+blt|15|
+carnitas bowl|45|
+salmon|40|25
+canned tuna|32|26
+tuna|32|26
+tuna salad sandwich|25|
+tuna salad|20|
+tuna melt|28|
+tuna steak|45|
+shrimp|24|24
+cod|35|20
+tilapia|40|23
+white fish|35|20
+fish tacos|25|
+sushi roll|12|
+sashimi|25|
+poke bowl|35|
+fish and chips|30|
+crab cakes|20|
+lobster roll|25|
+sardines|22|25
+egg|6|13
+eggs|6|13
+egg whites|26|11
+omelet|20|
+egg sandwich|18|
+breakfast burrito|25|
+bacon egg and cheese|22|
+scrambled eggs|12|
+quiche|12|
+greek yogurt|17|10
+yogurt|8|4
+skyr|17|11
+cottage cheese|25|11
+milk|8|3.4
+chocolate milk|8|
+fairlife milk|13|
+cheese slice|5|
+cheese|7|25
+cheddar|7|25
+mozzarella sticks|12|
+string cheese|7|
+ice cream|5|
+latte|13|
+cappuccino|8|
+protein shake|25|
+whey protein|24|
+protein powder|24|
+premier protein|30|
+core power|26|
+core power elite|42|
+muscle milk|25|
+protein bar|20|
+quest bar|21|
+rxbar|12|
+clif bar|10|
+kind bar|6|
+protein smoothie|25|
+smoothie|6|
+acai bowl|6|
+tofu|24|12
+tempeh|21|19
+edamame|18|11
+lentils|18|9
+black beans|15|9
+beans|15|9
+chickpeas|15|9
+hummus|2|8
+peanut butter|7|25
+pb&j|12|
+peanut butter sandwich|12|
+almonds|6|21
+nuts|5|20
+peanuts|7|26
+seitan|25|25
+beyond burger|20|
+impossible burger|19|
+veggie burger|12|
+falafel wrap|15|
+bean burrito|15|
+quinoa|8|4.4
+oatmeal|6|
+overnight oats|15|
+granola|4|
+cereal|10|
+bagel|10|
+bagel with cream cheese|11|
+bagel with lox|20|
+toast|4|
+bread|4|9
+english muffin|5|
+pancakes|12|
+waffles|8|
+french toast|15|
+avocado toast|8|
+avocado toast with egg|14|
+croissant|5|
+muffin|6|
+banana|1|1
+apple|0.5|0.3
+pasta|14|5
+spaghetti and meatballs|30|
+spaghetti|14|
+mac and cheese|15|
+lasagna|30|
+pizza|12|
+pepperoni pizza|13|
+ramen|25|
+instant ramen|9|
+pho|30|
+pad thai|25|
+fried rice|15|
+rice|4|2.7
+burrito bowl|35|
+burrito|30|
+salad|3|
+caesar salad|8|
+cobb salad|35|
+grilled cheese|15|
+cheese quesadilla|20|
+quesadilla|25|
+nachos|20|
+hot dog|10|
+corn dog|8|
+bratwurst|15|
+gyro|30|
+kebab|40|
+dal|12|
+sandwich|20|
+sub sandwich|35|
+footlong|40|
+italian sub|30|
+club sandwich|30|
+wrap|25|
+soup|8|
+clam chowder|10|
+minestrone|6|
+beef stew|30|
+pot pie|20|
+dumplings|15|
+spring rolls|4|
+bibimbap|25|
+tamales|12|
+enchiladas|25|
+crunchwrap|16|
+egg mcmuffin|17|
+mcchicken|14|
+chick-fil-a sandwich|29|
+chick-fil-a nuggets|25|
+mcnuggets|23|
+fries|4|
+chips|2|
+popcorn|3|
+cookie|2|
+chocolate|2|
+beer|2|
+wine|0|
+coffee|0|
+`.trim().split('\n').map(l=>{const [n,g,p]=l.split('|');return{n,g:+g,p:p?+p:null,t:n.split(/[\s&-]+/).map(w=>w.replace(/s$/,''))}});
+const P_TARGET=112;
+const norm=s=>s.toLowerCase().replace(/[^a-z0-9&.\s-]/g,' ').replace(/\s+/g,' ').trim();
+function parseFood(raw){
+  let s=norm(raw),mult=1,grams=null;
+  const words={half:.5,one:1,two:2,three:3,four:4,a:1,an:1};
+  let m=s.match(/^(\d+(?:\.\d+)?|half|one|two|three|four)\s*(g|grams?|oz|ounces?)?\s+(?:of\s+)?(.*)$/);
+  if(m){const n=words[m[1]]??+m[1];if(m[2]&&/^g/.test(m[2]))grams=n;else if(m[2])grams=n*28.35;else mult=n;s=m[3]}
+  s=s.replace(/^(?:a |an )?(?:slices?|pieces?|cups?|bowls?|servings?|scoops?|cans?|plates?|orders?)\s+(?:of\s+)?/,'').replace(/^(?:a|an)\s+/,'');
+  return{s,mult,grams};
+}
+function matchFood(s){
+  const q=s.split(/[\s&-]+/).filter(Boolean).map(w=>w.replace(/s$/,''));if(!q.length)return null;
+  let best=null,bs=0;
+  for(const f of FOODS){
+    if(f.n===s)return f;
+    const hit=q.filter(w=>f.t.includes(w)).length;if(!hit)continue;
+    const sc=hit/Math.max(q.length,f.t.length)+(q.every(w=>f.t.includes(w))?.3:0);
+    if(sc>bs){bs=sc;best=f}
+  }
+  return bs>=.5?best:null;
+}
+function guessProtein(raw){
+  const key=norm(raw);if(S.pfoods&&S.pfoods[key]!=null)return{g:S.pfoods[key],src:'you'};
+  const {s,mult,grams}=parseFood(raw),f=matchFood(s);if(!f)return null;
+  let g=grams!=null&&f.p!=null?grams*f.p/100:f.g*mult;
+  return{g:Math.round(g),src:f.n};
+}
+function protState(){if(!S.prot||S.prot.date!==today())S.prot={date:today(),items:[]};return S.prot}
+let pEdit=-1;
+function protHTML(){
+  const P=protState(),tot=Math.round(P.items.reduce((a,x)=>a+(x.g||0),0)),pct=Math.min(100,tot/P_TARGET*100);
+  return `<section class="ex prot"><div class="exh"><h2>Protein</h2><span class="ptot"><b>${tot}</b> / ${P_TARGET} g</span></div><div class="pbar"><i style="width:${pct}%"></i></div>
+<form class="padd" data-f="pform"><input id="pin" placeholder="Add food" autocomplete="off" autocapitalize="off" enterkeyhint="done" aria-label="Food"><button class="ok" type="submit" aria-label="Add">+</button></form>
+${P.items.map((x,i)=>`<div class="prow"><span class="pn">${esc(x.n)}${x.src&&x.src!=='you'&&x.src!==norm(x.n)?`<small>≈ ${esc(x.src)}</small>`:''}</span>${pEdit===i?`<input class="pgi" data-i="${i}" type="number" inputmode="numeric" value="${x.g??''}" aria-label="Grams">`:`<button class="pg" data-a="pedit" data-i="${i}">${x.g==null?(x.busy?'…':'? g'):esc(x.g)+' g'}</button>`}<button class="x" data-a="pdel" data-i="${i}" aria-label="Remove">×</button></div>`).join('')}</section>`;
+}
+async function webProtein(raw){
+  if(typeof WEBFOOD!=='function')return null;
+  try{return await WEBFOOD(raw)}catch(e){return null}
+}
+function addFood(raw){
+  raw=raw.trim();if(!raw)return;
+  const P=protState(),gu=guessProtein(raw),it={n:raw,g:gu?gu.g:null,src:gu?gu.src:null};
+  P.items.push(it);
+  if(!gu){it.busy=1;webProtein(raw).then(r=>{delete it.busy;if(r){it.g=r.g;it.src=r.src}save();render()})}
+  save();render();
+}
+document.addEventListener('submit',e=>{if(e.target.dataset.f==='pform'){e.preventDefault();const i=$('#pin');addFood(i.value);setTimeout(()=>{const n=$('#pin');if(n)n.focus()},0)}});
+document.addEventListener('change',e=>{const t=e.target;if(t.classList&&t.classList.contains('pgi')){const P=protState(),it=P.items[+t.dataset.i];if(it){const g=parseInt(t.value,10);if(g>=0){it.g=g;it.src='you';(S.pfoods||(S.pfoods={}))[norm(it.n)]=g}}pEdit=-1;save();render()}});
+
+async function WEBFOOD(raw){
+  const {s,mult,grams}=parseFood(raw);
+  const r=await fetch('https://api.nal.usda.gov/fdc/v1/foods/search?api_key=DEMO_KEY&pageSize=3&dataType='+encodeURIComponent('Survey (FNDDS)')+'&query='+encodeURIComponent(s));
+  if(!r.ok)return null;const j=await r.json(),f=j.foods&&j.foods[0];if(!f)return null;
+  const pn=(f.foodNutrients||[]).find(n=>n.nutrientId===1003||/^Protein/.test(n.nutrientName||''));if(!pn)return null;
+  let gw=grams;
+  if(gw==null){const ms=(f.foodMeasures||[]).filter(m=>m.gramWeight).sort((a,b)=>(a.rank||99)-(b.rank||99));const m=ms.find(m=>!/not specified/i.test(m.disseminationText||''))||ms[0];gw=(m?m.gramWeight:150)*mult}
+  return{g:Math.round(pn.value*gw/100),src:String(f.description||'').toLowerCase().slice(0,40)};
+}
 function streak(){
   const days=new Set(S.log.map(s=>s.date));
   if(Object.values(S.cur.sets).some(a=>a.length))days.add(S.cur.date);
@@ -389,7 +676,7 @@ function renderDone(e){
   if(e.day==='C')rows.push(['Cardio',e.cardio?esc(e.cardio)+' min':'—']);
   xs.forEach(x=>{const a=e.sets[x.id]||[];rows.push([esc(x.n),a.length?a.map(t=>esc(fmt(t.w))+'×'+esc(t.r)).join(', '):'—'])});
   const nx=S.cur.day;
-  $('#list').innerHTML=(cheerCard()||finishCard())+`<section class="ex sum">${rows.map((r,i)=>i===0?`<button class="srow sbtn" data-a="dstretch"><span>${r[0]}</span><b>${r[1]}</b></button>`:`<div class="srow"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}<button class="reopen" data-a="reopen">Reopen today</button></section><button class="next" data-a="peek" data-i="${S.idx%7}" data-force="1">Tomorrow: ${nx==='C'?'Cardio':'Day '+nx} ›</button>`;
+  $('#list').innerHTML=(cheerCard()||finishCard())+`<section class="ex sum">${rows.map((r,i)=>i===0?`<button class="srow sbtn" data-a="dstretch"><span>${r[0]}</span><b>${r[1]}</b></button>`:`<div class="srow"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}<button class="reopen" data-a="reopen">Reopen today</button></section><button class="next" data-a="peek" data-i="${S.idx%7}" data-force="1">Tomorrow: ${nx==='C'?'Cardio':'Day '+nx} ›</button>`+protHTML();
   $('#fin').hidden=true;
 }
 function render(){
@@ -412,7 +699,7 @@ function render(){
   const stc=`<section class="ex stc${S.cur.stretch?' fin':''}"><div class="row"><h2>Stretch</h2><button class="chk${S.cur.stretch?' on':''}" data-a="stretch" aria-pressed="${!!S.cur.stretch}" aria-label="Stretch done">${S.cur.stretch?'✓':''}</button></div></section>`;
   const xs=EX[day];
   const cdc=day==='C'?`<section class="ex cardio${S.cur.cardio?' fin':''}"><div class="exh"><h2>Incline walk, bike or stairs</h2><span class="tag">20–30 min</span></div><div class="row"><input class="w" id="cmin" type="number" inputmode="numeric" value="${S.cur.cardio?esc(S.cur.cardio):''}" placeholder="min" aria-label="Minutes"><button class="chk${S.cur.cardio?' on':''}" data-a="cardio" aria-pressed="${!!S.cur.cardio}" aria-label="Cardio done">${S.cur.cardio?'✓':''}</button></div></section>`:'';
-  $('#list').innerHTML=(lapseCard()||cheerCard())+stc+cdc+xs.map(card).join('');
+  $('#list').innerHTML=(lapseCard()||cheerCard())+stc+cdc+xs.map(card).join('')+protHTML();
   tot=xs.length+1+(day==='C'?1:0);
   done=xs.filter(x=>(S.cur.sets[x.id]||[]).length>=plan(x)).length+(S.cur.stretch?1:0)+(S.cur.cardio?1:0);
   $('.ring .p').style.strokeDashoffset=213.6*(1-done/tot);
@@ -480,6 +767,8 @@ document.addEventListener('click',e=>{
   if(a==='dstretch'){const e=doneToday();if(e){e.stretch=!e.stretch;save();render()}return}
   if(a==='reopen'){const e=doneToday();if(e){S.log.pop();S.idx=Math.max(0,S.idx-1);S.cur={day:e.day,date:e.date,sets:e.sets||{},extra:{},stretch:!!e.stretch,cardio:e.cardio||0,started:1};save();render()}return}
   if(a==='pill'){if(b.classList.contains('pop'))return;b.classList.add('pop');setTimeout(()=>{S.medsDate=today();save();render()},700);return}
+  if(a==='pdel'){protState().items.splice(+b.dataset.i,1);pEdit=-1;save();render();return}
+  if(a==='pedit'){pEdit=+b.dataset.i;render();const i=document.querySelector('.pgi');if(i){i.focus();i.select()}return}
   if(a==='unpeek'){peek=null;render();return}
   if(a==='cal'){showCal=!showCal;render();return}
   if(a==='calnav'){let [y,m]=calM;m+=+b.dataset.d;if(m<0){m=11;y--}if(m>11){m=0;y++}calM=[y,m];render();return}
@@ -532,7 +821,7 @@ document.addEventListener('click',e=>{
 });
 const _render=render;render=function(){_render();const m=$('#more');m.hidden=!showMore;$('#moreb').classList.toggle('on',showMore);$('#moreb').setAttribute('aria-expanded',showMore);if(showMore)m.innerHTML=moreHTML()};
 render();
-const VER='20261204-150811';
+const VER='20261205-153119';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=v&&v.trim();if(!v||v===VER)return;let done='';try{done=localStorage.getItem('reloadedFor')||''}catch(e){}if(done===v)return;try{localStorage.setItem('reloadedFor',v)}catch(e){}save();location.reload()}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 async function hardRefresh(){try{save();if(window.caches){for(const k of await caches.keys())await caches.delete(k)}if(navigator.serviceWorker){for(const r of await navigator.serviceWorker.getRegistrations())await r.update()}}catch(e){}location.reload()}
