@@ -1,0 +1,37 @@
+name: Cloud sync backup
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/sync.yml']
+permissions:
+  contents: write
+concurrency: remind
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create, back up or restore the cloud copy
+        run: |
+          B=https://jsonblob.com/api/jsonBlob
+          create() { curl -s -D - -o /dev/null -X POST -H 'Content-Type: application/json' -H 'Accept: application/json' --data @"$1" $B | grep -i '^location:' | tr -d '\r' | sed 's#.*/##' > sync-id.txt; echo "created $(cat sync-id.txt)"; }
+          if [ ! -s sync-id.txt ]; then
+            create seed.json
+          else
+            id=$(cat sync-id.txt)
+            code=$(curl -s -o backup.tmp -w '%{http_code}' -H 'Accept: application/json' "$B/$id")
+            echo "status $code"
+            if [ "$code" = 200 ] && python3 -m json.tool backup.tmp > backup.new; then mv backup.new backup.json
+            elif [ "$code" = 404 ]; then if [ -s backup.json ]; then create backup.json; else create seed.json; fi
+            fi
+            rm -f backup.tmp backup.new
+          fi
+      - name: Commit changes
+        run: |
+          git add -A sync-id.txt backup.json 2>/dev/null || git add -A sync-id.txt
+          if ! git diff --cached --quiet; then
+            git config user.name "liftlog-bot"; git config user.email "liftlog-bot@users.noreply.github.com"
+            git commit -m "Cloud backup" && git pull --rebase -q && git push
+          fi
