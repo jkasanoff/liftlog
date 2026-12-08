@@ -13,19 +13,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Create, back up or restore the cloud copy
+      - name: Back up the cloud copy
         run: |
           B=https://jsonblob.com/api/jsonBlob
-          create() { curl -s -D - -o /dev/null -X POST -H 'Content-Type: application/json' -H 'Accept: application/json' --data @"$1" $B | grep -i '^location:' | tr -d '\r' | sed 's#.*/##' > sync-id.txt; echo "created $(cat sync-id.txt)"; }
-          if [ ! -s sync-id.txt ]; then
-            create seed.json
-          else
+          if [ -s sync-id.txt ]; then
             id=$(cat sync-id.txt)
             code=$(curl -s -o backup.tmp -w '%{http_code}' -H 'Accept: application/json' "$B/$id")
             echo "status $code"
-            if [ "$code" = 200 ] && python3 -m json.tool backup.tmp > backup.new; then mv backup.new backup.json
-            elif [ "$code" = 404 ]; then if [ -s backup.json ]; then create backup.json; else create seed.json; fi
-            fi
+            if [ "$code" = 200 ] && python3 -m json.tool backup.tmp > backup.new; then mv backup.new backup.json; fi
             rm -f backup.tmp backup.new
           fi
       - name: Commit changes
