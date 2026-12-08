@@ -15,17 +15,13 @@ jobs:
       - uses: actions/checkout@v4
       - name: Back up the cloud copy
         run: |
-          B=https://jsonblob.com/api/jsonBlob
-          if [ -s sync-id.txt ]; then
-            id=$(cat sync-id.txt)
-            code=$(curl -s -o backup.tmp -w '%{http_code}' -H 'Accept: application/json' "$B/$id")
-            echo "status $code"
-            if [ "$code" = 200 ] && python3 -m json.tool backup.tmp > backup.new; then mv backup.new backup.json; fi
-            rm -f backup.tmp backup.new
-          fi
+          code=$(curl -s -o backup.tmp -w '%{http_code}' "https://liftlog-177a3-default-rtdb.firebaseio.com/liftlog.json")
+          echo "status $code"
+          if [ "$code" = 200 ] && python3 -c "import json;d=json.load(open('backup.tmp'));assert d and d.get('state');print(json.dumps(json.loads(d['state']),indent=1))" > backup.new; then mv backup.new backup.json; fi
+          rm -f backup.tmp backup.new
       - name: Commit changes
         run: |
-          git add -A sync-id.txt backup.json 2>/dev/null || git add -A sync-id.txt
+          git add -A backup.json 2>/dev/null || true
           if ! git diff --cached --quiet; then
             git config user.name "liftlog-bot"; git config user.email "liftlog-bot@users.noreply.github.com"
             git commit -m "Cloud backup" && git pull --rebase -q && git push
