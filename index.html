@@ -232,6 +232,12 @@ function nightHTML(){
 }
 let rest=0,goUntil=0,ref=null,writing=false,pending=false,wt=0,undoSnap=null,tt=0;
 
+function quietSave(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function mergeLogs(a,b){
+  const m=new Map(),n=e=>Object.values(e.sets||{}).reduce((x,y)=>x+y.length,0)+(e.stretch?1:0)+(e.cardio?1:0);
+  for(const e of [...(a||[]),...(b||[])]){const k=e.date;const o=m.get(k);if(!o||n(e)>n(o))m.set(k,e)}
+  return [...m.values()].sort((x,y)=>x.date<y.date?-1:1);
+}
 function roll(){
   if(S.cur.date===today())return false;
   const has=Object.values(S.cur.sets).some(a=>a.length)||S.cur.stretch||S.cur.cardio;
@@ -787,10 +793,10 @@ document.addEventListener('click',e=>{
   if(a==='cardio'){if(S.cur.cardio)S.cur.cardio=0;else{const m=parseInt(($('#cmin')||{}).value,10);S.cur.cardio=m>0?m:25}save();render();return}
   if(a==='undo'&&undoSnap){S=JSON.parse(undoSnap);undoSnap=null;$('#toast').hidden=true;save();render()}
 });
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&roll()){save();render()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&roll()){quietSave();render()}});
 setInterval(tick,250);
 ['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
-if(roll())save();
+if(roll())quietSave();
 render();
 let showMore=false,importOpen=false,code='';
 
@@ -827,7 +833,7 @@ document.addEventListener('click',e=>{
 });
 const _render=render;render=function(){_render();const m=$('#more');m.hidden=!showMore;$('#moreb').classList.toggle('on',showMore);$('#moreb').setAttribute('aria-expanded',showMore);if(showMore)m.innerHTML=moreHTML()};
 render();
-const VER='20261208-145323';
+const VER='20261210-152907';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=v&&v.trim();if(!v||v===VER)return;let done='';try{done=localStorage.getItem('reloadedFor')||''}catch(e){}if(done===v)return;try{localStorage.setItem('reloadedFor',v)}catch(e){}save();location.reload()}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 async function hardRefresh(){try{save();if(window.caches){for(const k of await caches.keys())await caches.delete(k)}if(navigator.serviceWorker){for(const r of await navigator.serviceWorker.getRegistrations())await r.update()}}catch(e){}location.reload()}
@@ -837,26 +843,41 @@ let pulled=false,pushT=0,lastPull=0;
 const synced=()=>{try{return localStorage.getItem('llsynced')==='1'}catch(e){return false}};
 const setSynced=()=>{try{localStorage.setItem('llsynced','1')}catch(e){}};
 const syncMsg=t=>{const el=$('#sync');if(el)el.textContent=t};
+const dirty=v=>{try{if(v===undefined)return localStorage.getItem('lldirty')==='1';v?localStorage.setItem('lldirty','1'):localStorage.removeItem('lldirty')}catch(e){}};
 async function pull(){
   try{
     const r=await fetch(CLOUD+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;
     const box=await r.json();let remote=null,take=false;
     try{remote=box&&box.state?JSON.parse(box.state):null}catch(e){}
     if(remote&&remote.cur&&Array.isArray(remote.log)){
-      take=synced()?(remote.t||0)>(S.t||0):(remote.log.length>S.log.length||(remote.log.length===S.log.length&&(remote.t||0)>(S.t||0)));
-      if(take){S=remote;mergeDL(S);roll();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render()}
+      take=synced()?(remote.t||0)>(S.t||0)&&!(dirty()&&(S.t||0)>=(remote.t||0)):(remote.log.length>S.log.length||(remote.log.length===S.log.length&&(remote.t||0)>(S.t||0)));
+      const merged=mergeLogs(S.log,remote.log),gained=merged.length>remote.log.length;
+      if(take){const keepIdx=Math.max(remote.idx||0,S.idx||0),wasDirty=dirty();S=remote;S.log=merged;S.idx=keepIdx;mergeDL(S);roll();quietSave();render();dirty(gained)}
+      else if(merged.length>S.log.length){S.log=merged;S.idx=Math.max(remote.idx||0,S.idx||0);quietSave();render()}
     }
     setSynced();pulled=true;lastPull=Date.now();syncMsg('');
-    if(!take&&(!remote||JSON.stringify(remote)!==JSON.stringify(S)))cloudPush(0);
+    if(take){if(dirty())cloudPush(0)}
+    else if(dirty()||!remote||(S.t||0)>(remote.t||0)||(remote&&S.log.length>remote.log.length))cloudPush(0);
   }catch(e){pulled=true;syncMsg('Offline · saved on this device')}
 }
-function cloudPush(delay){
-  if(!pulled)return;clearTimeout(pushT);
-  pushT=setTimeout(async()=>{
-    try{const r=await fetch(CLOUD,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({state:JSON.stringify(S)})});syncMsg(r.ok?'':'Cloud save failed · saved on this device')}catch(e){syncMsg('Offline · saved on this device')}
-  },delay==null?1200:delay);
+let pushing=false,retryT=0;
+async function sendNow(){
+  if(pushing)return;pushing=true;clearTimeout(retryT);
+  const body=JSON.stringify({state:JSON.stringify(S)}),t=S.t;
+  try{const r=await fetch(CLOUD,{method:'PUT',keepalive:body.length<60000,headers:{'Content-Type':'application/json'},body});
+    if(!r.ok)throw 0;if(S.t===t)dirty(false);lastPull=Date.now();syncMsg('')}
+  catch(e){syncMsg('Not synced yet · saved on this device');retryT=setTimeout(sendNow,30000)}
+  pushing=false;
 }
-pull();document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
+function cloudPush(delay){
+  dirty(true);if(!pulled)return;clearTimeout(pushT);
+  pushT=setTimeout(sendNow,delay==null?800:delay);
+}
+pull();
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(dirty()&&pulled){clearTimeout(pushT);sendNow()}}else pull()});
+window.addEventListener('pageshow',()=>pull());
+window.addEventListener('online',()=>{pull()});
+setInterval(()=>{if(!document.hidden){if(dirty()&&pulled)sendNow();else pull()}},60000);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 }
