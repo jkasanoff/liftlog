@@ -1,7 +1,7 @@
 {
  "v": 1,
  "unit": "lb",
- "idx": 6,
+ "idx": 7,
  "log": [
   {
    "date": "2026-11-28",
@@ -399,31 +399,44 @@
    },
    "stretch": true,
    "cardio": 0
+  },
+  {
+   "date": "2026-12-09",
+   "day": "C",
+   "sets": {
+    "cm": [
+     {
+      "w": 125,
+      "r": 13
+     },
+     {
+      "w": 125,
+      "r": 13
+     }
+    ]
+   },
+   "stretch": true,
+   "cardio": 25
   }
  ],
- "t": 1796750622552,
+ "t": 1796833070381,
  "cur": {
-  "day": "C",
-  "date": "2026-12-08",
+  "day": "A",
+  "date": "2026-12-09",
   "sets": {},
   "extra": {}
  },
  "cutoff": "10:00",
  "seeded": 1,
  "nextDrop": "th_ocean",
- "medsDate": "2026-12-08",
+ "medsDate": "2026-12-09",
  "prot": {
-  "date": "2026-12-08",
+  "date": "2026-12-09",
   "items": [
    {
-    "n": "22g",
-    "g": 22,
+    "n": "45g",
+    "g": 45,
     "src": "you"
-   },
-   {
-    "n": "bagel with cream cheese",
-    "g": 11,
-    "src": "bagel with cream cheese"
    }
   ]
  },
