@@ -108,7 +108,7 @@ button:disabled+.hsw,button[hidden]+.hsw{display:none}
 #pad{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-radius:34px 30px 0 0/30px 34px 0 0;padding:14px max(18px,calc(50vw - 190px)) calc(16px + env(safe-area-inset-bottom));box-shadow:0 -3px 0 var(--line);animation:up .3s cubic-bezier(.3,1.3,.5,1);touch-action:manipulation;user-select:none;-webkit-user-select:none}@keyframes up{from{transform:translateY(100%)}}
 .keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;justify-items:center}
 .key{width:66px;height:58px;border-radius:50%;border:0;background:var(--bg);font:600 26px var(--f);box-shadow:0 3px 0 var(--line)}
-.key:nth-child(3n+1){border-radius:48% 52% 50% 50%/52% 48% 52% 48%}.key.s{font-size:18px;background:var(--soft);color:var(--blue)}.key.go{background:var(--sun);color:var(--sunink);box-shadow:0 3px 0 #cfa22c}
+.key:nth-child(3n+1){border-radius:48% 52% 50% 50%/52% 48% 52% 48%}.key.s{font-size:18px;background:var(--soft);color:var(--blue)}.key svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto}.key.go{background:var(--sun);color:var(--sunink);box-shadow:0 3px 0 #cfa22c}
 /* week */
 .strip{margin-bottom:12px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
 .cell{min-height:62px;border-radius:19px 16px 20px 15px/16px 20px 15px 19px;border:2px solid var(--line);background:var(--card);font:600 21px var(--f);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;padding:0}
@@ -486,8 +486,8 @@ function padDraw(){
   const p=$('#pad');$('#bar').style.visibility=padF?'hidden':'';
   if(!padF){p.hidden=true;p.innerHTML='';return}
   const w=padF.f==='w',ex=allEx().find(x=>x.id===padF.id),st=ex?inc(ex):5;
-  const K=[1,2,3,w?'−'+fmt(st):'⌫',4,5,6,w?'+'+fmt(st):'',7,8,9,w?'⌫':'',w?'.':'',0,'','ok'];
-  if(p.dataset.f!==padF.f||p.hidden)p.innerHTML=`<div class="keys">${K.map(k=>k===''?'<i></i>':k==='ok'?hw(`<button class="key go" data-k="ok" aria-label="${w?'Next':'Log set'}">${w?'›':'✓'}</button>`):`<button class="key${/^[−+⌫]/.test(k)?' s':''}" data-k="${k}"${k==='⌫'?' aria-label="Delete"':''}>${k}</button>`).join('')}</div>`;
+  const K=[1,2,3,w?'−'+fmt(st):'⌫',4,5,6,w?'+'+fmt(st):'',7,8,9,w?'⌫':'down',w?'.':'',0,w?'down':'','ok'];
+  if(p.dataset.f!==padF.f||p.hidden)p.innerHTML=`<div class="keys">${K.map(k=>k===''?'<i></i>':k==='down'?'<button class="key s" data-k="down" aria-label="Hide number pad"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.500" y="3" width="19" height="11.500" rx="2.500"/><path d="M6.500 6.800h.01M10.200 6.800h.01M13.800 6.800h.01M17.500 6.800h.01M8 10.700h8M8.800 18.200l3.200 3 3.200-3"/></svg></button>':k==='ok'?hw(`<button class="key go" data-k="ok" aria-label="${w?'Next':'Log set'}">${w?'›':'✓'}</button>`):`<button class="key${/^[−+⌫]/.test(k)?' s':''}" data-k="${k}"${k==='⌫'?' aria-label="Delete"':''}>${k}</button>`).join('')}</div>`;
   p.dataset.f=padF.f;p.hidden=false;
   document.querySelectorAll('input.act').forEach(i=>i.classList.remove('act'));const i=padEl();if(i)i.classList.add('act');padCur();
 }
@@ -495,11 +495,12 @@ let cvs=null;
 function padCur(){const i=padEl();if(!i)return;const c=getComputedStyle(i);cvs=cvs||document.createElement('canvas').getContext('2d');cvs.font=`${c.fontWeight} ${c.fontSize} ${c.fontFamily}`;
   const l=parseFloat(c.paddingLeft),w=i.offsetWidth-2*parseFloat(c.borderLeftWidth)-l-parseFloat(c.paddingRight),t=i.value?cvs.measureText(i.value).width:0;i.style.setProperty('--cx',(l+w/2+t/2+(t?2:-1)).toFixed(1)+'px');
   i.style.animationName='none';void i.offsetWidth;i.style.animationName=''}
-function padClose(){padF=null;padDraw();document.querySelectorAll('input.act').forEach(i=>i.classList.remove('act'))}
+function padClose(){const a=document.activeElement;if(a&&a.closest('.inrow'))a.blur();padF=null;padDraw();document.querySelectorAll('input.act').forEach(i=>i.classList.remove('act'))}
 document.addEventListener('focusin',e=>{const t=e.target;if(t.dataset&&t.dataset.f&&t.dataset.id&&t.closest('#list')){padF={f:t.dataset.f,id:t.dataset.id};padFresh=true;padDraw();setTimeout(()=>{const c=t.closest('.ex');if(!c)return;const r=c.getBoundingClientRect(),room=innerHeight-$('#pad').offsetHeight-12;if(r.bottom>room)scrollBy({top:r.bottom-room,behavior:'smooth'})},60)}});
 document.addEventListener('keydown',e=>{if(padF&&e.key==='Enter'){e.preventDefault();padKey('ok')}});
 function padKey(k){
   const i=padEl();if(!i){padClose();return}
+  if(k==='down'){snd('key');haptic(6);padClose();return}
   if(k==='ok'){if(padF.f==='w'){const r=document.querySelector(`#list [data-f="r"][data-id="${padF.id}"]`);snd('key');if(r)r.focus();return}
     const c=i.closest('.ex').querySelector('.ok');c.click();return}
   let v=i.value;
@@ -1256,7 +1257,7 @@ document.addEventListener('submit',e=>{if(e.target.dataset.f!=='cform')return;e.
   pull().then(()=>{render();toast(locked?'Sync code doesn’t match':'Synced')});document.dispatchEvent(new Event('ll:code'))});
 window.LL={dbUrl,sCode,snd,haptic,hw,stamp,toast,esc,pad,today,HOUR,scene:()=>$('#scene').innerHTML,gym:()=>{const e=doneToday();if(!e)return null;const lift=Object.values(e.sets||{}).some(a=>a.length)&&e.day!=='C',ml=mileOf(e.date);return{t:e.day==='C'?'Cardio':'Day '+e.day,m:e.day==='C'?e.cardio||e.m:e.m,s:stamp(new Date(e.date+'T12:00').getDay(),lift?'lift':e.cardio?'cardio':'stretch',ml||streak()||1,ml)}},redraw:()=>render(),meds:()=>S.medsDate===today()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)applyHol()});
-const VER='20261226-201836';
+const VER='20261226-202045';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=v&&v.trim();if(!v||v===VER)return;let done='';try{done=localStorage.getItem('reloadedFor')||''}catch(e){}if(done===v)return;try{localStorage.setItem('reloadedFor',v)}catch(e){}save();location.reload()}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 async function hardRefresh(){try{save();if(window.caches){for(const k of await caches.keys())await caches.delete(k)}if(navigator.serviceWorker){for(const r of await navigator.serviceWorker.getRegistrations())await r.update()}}catch(e){}location.reload()}
@@ -1304,5 +1305,5 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 }
 </script>
-<script src="writing/writing.js?v=20261226-201836"></script>
+<script src="writing/writing.js?v=20261226-202045"></script>
 </body></html>
