@@ -365,6 +365,8 @@ const HOUR=()=>{const q=QP0.get('h');if(q)return +q;const d=new Date();return d.
 let WX=null;try{WX=JSON.parse(LS('llwx')||'null')}catch(e){}
 if(QP0.get('wx'))WX={t:Date.now(),f:34,c:+QP0.get('wx')};
 const wxk=()=>{if(!WX||Date.now()-WX.t>3*36e5)return '';const c=WX.c;return c>=95?'storm':(c>=71&&c<=77)||c===85||c===86?'snow':c>=51?'rain':c>=45?'fog':c===3?'cloud':'clear'};
+// 0 no real snow, 1 light, 2 steady, 3 heavy
+const snowLv=()=>wxk()!=='snow'?0:[75,86].includes(WX.c)?3:[73].includes(WX.c)?2:1;
 async function weather(){
   if(QP0.get('wx')||(WX&&Date.now()-WX.t<18e5&&WX.z===Intl.DateTimeFormat().resolvedOptions().timeZone))return;
   try{const z=Intl.DateTimeFormat().resolvedOptions().timeZone;let p=null;try{p=JSON.parse(LS('llgeo')||'null')}catch(e){}
@@ -406,7 +408,7 @@ function sky(force){
   const d=new Date(),hh=HOUR(),hr=Math.floor(hh),mm=Math.floor((hh%1)*60+.001);
   $('#clock').innerHTML=`${(hr%12)||12}<i>:</i>${pad(mm)}<small>${hr<12?'AM':'PM'}</small>`;
   const st=streak(),mon=today().slice(0,7);let lv=worked().filter(x=>x.startsWith(mon)).length;if(Object.values(S.cur.sets).some(a=>a.length)&&!S.log.some(e=>e.date===S.cur.date))lv++;
-  const wx=wxk(),sea=SEAS(),key=[Math.floor(hh*6),st,lv,wx,sea,SNOWY,today(),WX&&WX.f].join();
+  const wx=wxk(),sea=SEAS(),key=[Math.floor(hh*6),st,lv,wx,sea,SNOWY,today(),WX&&WX.f,WX&&WX.c].join();
   if(key===skyKey&&!force)return;skyKey=key;
   let i=0;while(i<SKY.length-2&&SKY[i+1][0]<=hh)i++;
   const A=SKY[i],B=SKY[i+1],t=Math.min(1,(hh-A[0])/(B[0]-A[0]));let c1=mixc(A[1],B[1],t),c2=mixc(A[2],B[2],t);const dk=A[4]+(B[4]-A[4])*t;
@@ -420,7 +422,7 @@ function sky(force){
   $('#sdate').textContent=HDAY().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})+(wx?` · ${WX.f}°`:'');
   // scene
   const N='#1b2140',m=(c,k)=>mixc(c,N,dk*(k||1));
-  const cold=sea==='winter',wh=wx==='snow'||SNOWY||(cold&&(!wx||WX.f<=38)),g1=m(wh?'#dbe9ee':cold?'#bccbb0':sea==='fall'?'#d8b566':sea==='spring'?'#a9d88a':'#93cd7a'),g2=m(wh?'#f4f8f6':cold?'#a5ba94':sea==='fall'?'#c39a4d':sea==='spring'?'#8ccb72':'#74b862');
+  const wh=sea==='winter'||wx==='snow',g1=m(wh?'#dbe9ee':sea==='fall'?'#d8b566':sea==='spring'?'#a9d88a':'#93cd7a'),g2=m(wh?'#f4f8f6':sea==='fall'?'#c39a4d':sea==='spring'?'#8ccb72':'#74b862');
   root.style.setProperty('--gr1',g1);root.style.setProperty('--gr2',g2);
   let h='';const R=n=>{const x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x)};
   if(dk>.3)for(let k=0;k<26;k++)h+=`<circle class="star" style="animation-delay:-${(R(k+9)*3).toFixed(1)}s" cx="${(R(k)*390).toFixed(0)}" cy="${(R(k+50)*120).toFixed(0)}" r="${(.8+R(k+80)*1.3).toFixed(1)}" fill="#fff8dc"/>`;
@@ -434,7 +436,7 @@ function sky(force){
   h+=`<g id="tree" data-a="tree" role="button" aria-label="${lv} workouts this month"><rect x="268" y="70" width="92" height="112" fill="transparent"/>${treeSVG(mon,n,314,178,1,c=>m(c,.7),leafN)}</g>`;leafN=n;
   const FC=wh?['#d6504a','#d6504a','#e2705f']:['#ffffff','#ffd86b','#f59ab5'];
   for(let k=0;k<Math.min(st,14);k++){const x=24+k*17.500+R(k+4)*8,y=189+R(k+7)*7-(x>150?6:0);h+=`<g fill="${m(FC[k%3],.6)}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${wh?2.600:3.200}"/>${wh?`<circle cx="${(x+4.500).toFixed(1)}" cy="${(y+2).toFixed(1)}" r="2.200"/>`:`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.300" fill="#e0a02c"/>`}</g>`}
-  const wet=wx==='rain'||wx==='storm';if(wx==='snow'||wet||SNOWY)for(let k=0;k<30;k++){const x=(R(k+3)*400).toFixed(0),s=!wet;h+=`<g class="drop" style="--t:${s?(5+R(k)*4).toFixed(1):(.7+R(k)*.4).toFixed(2)}s;--d:-${(R(k+20)*8).toFixed(1)}s;--x:${s?((R(k+60)-.5)*50).toFixed(0):-24}px">${s?`<circle cx="${x}" cy="0" r="${(1.500+R(k+5)*2).toFixed(1)}" fill="#fff"/>`:`<path d="M${x} 0l-1.500 11" stroke="#cfe3f4" stroke-width="1.800" stroke-linecap="round" opacity=".75"/>`}</g>`}
+  const wet=wx==='rain'||wx==='storm';if(wx==='snow'||wet||SNOWY)for(let k=0,sl=snowLv(),nk=wet?30:[30,60,85,120][sl];k<nk;k++){const x=(R(k+3)*430-15).toFixed(0),s=!wet;h+=`<g class="drop" style="--t:${s?((5+R(k)*4)*[1,.8,.65,.5][sl]).toFixed(1):(.7+R(k)*.4).toFixed(2)}s;--d:-${(R(k+20)*8).toFixed(1)}s;--x:${s?((R(k+60)-.5)*50).toFixed(0):-24}px">${s?`<circle cx="${x}" cy="0" r="${(1.500+R(k+5)*2).toFixed(1)}" fill="#fff"/>`:`<path d="M${x} 0l-1.500 11" stroke="#cfe3f4" stroke-width="1.800" stroke-linecap="round" opacity=".75"/>`}</g>`}
   $('#scene').innerHTML=h;
 }
 const HG=()=>`<svg id="hgl" class="hg" viewBox="0 0 30 42" aria-hidden="true"><defs><clipPath id="hgt"><path d="M6 5h18c0 8-3 11-7.500 16h-3C9 16 6 13 6 5z"/></clipPath><clipPath id="hgb"><path d="M6 37h18c0-8-3-11-7.500-16h-3C9 26 6 29 6 37z"/></clipPath></defs><rect id="hs1" x="4" y="5" width="22" height="16" fill="#f4c94a" clip-path="url(#hgt)"/><rect id="hs2" x="4" y="37" width="22" height="16" fill="#f4c94a" clip-path="url(#hgb)"/><path id="hs3" d="M15 20v16" stroke="#f4c94a" stroke-width="1.600"/><path d="M6 5c0 8 3 11 7.500 16C9 26 6 29 6 37M24 5c0 8-3 11-7.500 16C21 26 24 29 24 37" fill="none" stroke="var(--mute)" stroke-width="2"/><path d="M3.500 4h23M3.500 38h23" stroke="var(--ink)" stroke-width="3.400" stroke-linecap="round"/></svg>`;
@@ -1225,17 +1227,17 @@ function holFx(h){
   document.body.appendChild(box);setTimeout(()=>box.remove(),14000);
 }
 let HTODAY=null;
-function snowFx(){if((SNOWY||wxk()==='snow')&&Date.now()-fxAt>6e5){fxAt=Date.now();setTimeout(()=>holFx({fx:'snow',c:'#fff',k:SNOWY?34:20}),400)}}
+let fxLv=0;function snowFx(){const v=snowLv();if((SNOWY||v)&&(Date.now()-fxAt>6e5||v>fxLv)){fxAt=Date.now();fxLv=v;setTimeout(()=>holFx({fx:'snow',c:'#fff',k:Math.max(HTODAY&&HTODAY.n==='Merry Christmas'?34:20,[0,45,65,95][v])}),400)}}
 function applyHol(){
   let d=new Date();const q=new URLSearchParams(location.search).get('hol');if(q){const[y,m,x]=q.split('-').map(Number);d=new Date(y,m-1,x)}
   const h=HOL(d),b=document.getElementById('hol'),r=document.documentElement;HTODAY=h;
-  SNOWY=!!(h&&h.n==='Merry Christmas');
+  SNOWY=SEAS()==='winter';
   DOTC=h?(h.g||(h.c2?[h.c,h.c2]:null)):null;
   if(!h){b.hidden=true;r.style.removeProperty('--red');render();snowFx();return}
   b.hidden=false;b.innerHTML=HI[h.i];b.setAttribute('aria-label',h.n);r.style.setProperty('--red',h.c);render();
   const key=today()+h.n;let seen='';try{seen=localStorage.getItem('holfx')}catch(e){}
-  if(wxk()==='snow'||h.fx==='snow'){snowFx();return}
-  if(q||seen!==key){fxAt=Date.now();try{localStorage.setItem('holfx',key)}catch(e){}setTimeout(()=>holFx(h),400)}
+  if(!h.fx||h.fx==='snow'||(!q&&seen===key))snowFx();
+  else{fxAt=Date.now();try{localStorage.setItem('holfx',key)}catch(e){}setTimeout(()=>holFx(h),400)}
 }
 document.getElementById('hol').addEventListener('click',()=>{if(HTODAY){toast(HTODAY.n);holFx(HTODAY.fx?HTODAY:Object.assign({},HTODAY,{fx:'confetti',k:24}))}});
 applyHol();
@@ -1244,7 +1246,7 @@ document.addEventListener('submit',e=>{if(e.target.dataset.f!=='cform')return;e.
   pull().then(()=>{render();toast(locked?'Sync code doesn’t match':'Synced')});document.dispatchEvent(new Event('ll:code'))});
 window.LL={dbUrl,sCode,snd,haptic,hw,stamp,toast,esc,pad,today,HOUR,scene:()=>$('#scene').innerHTML,gym:()=>{const e=doneToday();if(!e)return null;const lift=Object.values(e.sets||{}).some(a=>a.length)&&e.day!=='C',ml=mileOf(e.date);return{t:e.day==='C'?'Cardio':'Day '+e.day,m:e.day==='C'?e.cardio||e.m:e.m,s:stamp(new Date(e.date+'T12:00').getDay(),lift?'lift':e.cardio?'cardio':'stretch',ml||streak()||1,ml)}},redraw:()=>render(),meds:()=>S.medsDate===today()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)applyHol()});
-const VER='20261226-200533';
+const VER='20261226-200950';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=v&&v.trim();if(!v||v===VER)return;let done='';try{done=localStorage.getItem('reloadedFor')||''}catch(e){}if(done===v)return;try{localStorage.setItem('reloadedFor',v)}catch(e){}save();location.reload()}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 async function hardRefresh(){try{save();if(window.caches){for(const k of await caches.keys())await caches.delete(k)}if(navigator.serviceWorker){for(const r of await navigator.serviceWorker.getRegistrations())await r.update()}}catch(e){}location.reload()}
@@ -1292,5 +1294,5 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 }
 </script>
-<script src="writing/writing.js?v=20261226-200533"></script>
+<script src="writing/writing.js?v=20261226-200950"></script>
 </body></html>
