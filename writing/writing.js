@@ -3,7 +3,7 @@
 const LL=window.LL;if(!LL)return;
 const {snd,haptic,hw,stamp,toast,esc,pad,today,HOUR}=LL;
 const KEY='llwrite1',DB=()=>LL.dbUrl('writing'),pass=()=>LL.sCode()||ls('llwpass'),Q=new URLSearchParams(location.search);
-const LEN=(+Q.get('wt')||600)*1000,FLEN=(+Q.get('ft')||180)*1000,isF=()=>W.cur&&W.cur.m==='f',len=()=>isF()?FLEN:LEN,fld=()=>isF()?'fw':'txt';
+const LEN=(+Q.get('wt')||600)*1000,FLEN=(+Q.get('ft')||180)*1000,SLEN=(+Q.get('st')||1200)*1000,SONGDAY='2026-12-27',isF=()=>W.cur&&W.cur.m==='f',isS=()=>W.cur&&W.cur.m==='s',len=()=>isF()?FLEN:isS()?SLEN:LEN,fld=()=>isF()?'fw':isS()?'song':'txt';
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){return null}};
 let W=null;try{W=JSON.parse(ls(KEY))}catch(e){}
 if(!W||!W.days)W={v:1,t:0,days:{},cur:null};
@@ -122,10 +122,11 @@ const WS=['<path d="M20 1.500l4.600 4 6-1 2 5.700 5.700 2-1 6 4 4.600-4 4.600 1 
 '<rect x="3" y="7" width="34" height="26" rx="4"/><path d="M5 10l12 9q3 2 6 0l12-9" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.600"/>'];
 const ink=(k,t)=>{const w=D(k).getDay();return `<svg viewBox="0 0 40 40" aria-hidden="true"><g fill="#8a69cf" stroke="#8a69cf" stroke-linejoin="round" stroke-width="0">${WS[w]}</g><text class="stx" x="20" y="${[24.700,29,29,22.700,24.700,25.500,29.500][w]}" text-anchor="middle">${t}</text></svg>`};
 /* postcard: shown on both sides once gym and writing are both done */
-const both=()=>doneT()&&LL.gym();
+const songOn=()=>today()>=SONGDAY,full=()=>{const d=doneT();return d&&(!songOn()||d.sd)?d:null};
+const both=()=>full()&&LL.gym();
 function post(hit){
   const g=both();if(!g)return '';const s=$('#sky').style;
-  return `<section class="pc"><div class="pcp" style="background:linear-gradient(${s.getPropertyValue('--s1')},${s.getPropertyValue('--s2')})"><svg viewBox="0 62 390 128" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${LL.scene().replace(/id="tree"|data-a="tree"|role="button"|class="leaf new"/g,'')}</svg></div><div class="pcb"><div><h2>${fd(today())}</h2><p>${g.t}${g.m?`, ${g.m} min`:''}<br>10 minutes written</p></div><div class="pcs"><span class="${hit==='gym'?'hit':''}">${g.s}</span><span class="${hit==='write'?'hit':''}">${ink(today(),streak()||1)}</span></div></div></section>`;
+  return `<section class="pc"><div class="pcp" style="background:linear-gradient(${s.getPropertyValue('--s1')},${s.getPropertyValue('--s2')})"><svg viewBox="0 62 390 128" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${LL.scene().replace(/id="tree"|data-a="tree"|role="button"|class="leaf new"/g,'')}</svg></div><div class="pcb"><div><h2>${fd(today())}</h2><p>${g.t}${g.m?`, ${g.m} min`:''}<br>10 minutes${full().sd?' and a song':''} written</p></div><div class="pcs"><span class="${hit==='gym'?'hit':''}">${g.s}</span><span class="${hit==='write'?'hit':''}">${ink(today(),streak()||1)}</span></div></div></section>`;
 }
 LL.post=post;
 const first=t=>{const l=(t||'').split('\n').map(x=>x.trim()).find(Boolean)||'';return l.length>70?l.slice(0,68)+'…':l};
@@ -134,11 +135,15 @@ function lapse(){
   return m<1?'':`<div class="lst"><span>${m===1?'Missed yesterday':`Missed: ${m} days`}</span><span>Last streak: ${n}</span><span>Best: ${best()}</span></div>`;
 }
 const warm=(o,st)=>`<section class="ex stc${o?' fin':''}"><div class="row"><h2 style="flex:1">Freewrite for 3 minutes</h2>${st&&!o?'<button class="chip fst" data-w="free">Start</button>':''}${hw(`<button class="chk${o?' on':''}" data-w="warm" aria-pressed="${!!o}" aria-label="Freewrite done">${o?'✓':''}</button>`)}</div></section>`;
+const SONG='Write one bad song, start to finish';
 function vToday(){
   const c=cur(),d=doneT();
-  if(running())return `<section class="ex"><div class="tm">${glass}<b id="wtm"></b><button class="lnk" data-w="quit">Cancel</button></div><h2 style="margin-bottom:12px">${isF()?'Freewrite':'New material'}</h2><textarea class="sheet" id="wtx" spellcheck="false" placeholder="Write here or anywhere" aria-label="Page">${esc(c[fld()]||'')}</textarea></section>`;
-  if(d){const pc=post(fresh?'write':'');if(pc){fresh=false;return pc+warm(d.warm)}const h=`${warm(d.warm)}<section class="ex ticket"><div class="tkh"><small>${fd(today())}</small><h2>Writing done</h2><div>10 min</div></div><div class="bigst${fresh?' hit':''}">${ink(today(),streak()||1)}</div></section>`;fresh=false;return h}
-  return `${lapse()}${warm(c.warm,1)}<section class="ex" style="padding:20px 18px"><h2 class="as">Write new material for 10 minutes</h2>${hw('<button class="wgo" data-w="start">Start</button>').replace('"hw"','"hw wide"')}</section>`;
+  if(running())return `<section class="ex"><div class="tm">${glass}<b id="wtm"></b><button class="lnk" data-w="quit">Cancel</button></div><h2 style="margin-bottom:12px">${isF()?'Freewrite':isS()?SONG:'New material'}</h2><textarea class="sheet" id="wtx" spellcheck="false" placeholder="Write here or anywhere" aria-label="Page">${esc(c[fld()]||'')}</textarea>${isS()?'<div style="height:14px"></div>'+hw('<button class="wgo" data-w="sfin">Song done</button>').replace('"hw"','"hw wide"'):''}</section>`;
+  const sr=o=>`<section class="ex stc${o?' fin':''}"><div class="row"><h2 style="flex:1">${SONG}</h2>${o?hw('<button class="chk on" data-w="sdone" aria-pressed="true" aria-label="Song done">✓</button>'):''}</div></section>`;
+  const tk=t=>`<section class="ex ticket"><div class="tkh"><small>${fd(today())}</small><h2>${t}</h2><div>${d.sd?'10 min and a song':songOn()?'New material':'10 min'}</div></div><div class="bigst${fresh?' hit':''}">${ink(today(),streak()||1)}</div></section>`;
+  if(d&&full()){const pc=post(fresh?'write':''),h=(pc||tk('Writing done'))+warm(d.warm)+(songOn()?sr(1):'');fresh=false;return h}
+  if(d){const h=tk('10 min done')+`<section class="ex" style="padding:20px 18px 10px"><h2 class="as" style="margin-bottom:4px">${SONG}</h2><p class="mut" style="margin:0 0 14px">20 minutes</p>${hw(`<button class="wgo" data-w="song">${c.song?'Continue':'Start'}</button>`).replace('"hw"','"hw wide"')}<button class="lnk" data-w="sdone">Mark done</button></section>`+warm(d.warm);fresh=false;return h}
+  return `${lapse()}${warm(c.warm,1)}<section class="ex" style="padding:20px 18px"><h2 class="as">Write new material for 10 minutes</h2>${hw('<button class="wgo" data-w="start">Start</button>').replace('"hw"','"hw wide"')}</section>${songOn()?sr(0):''}`;
 }
 let calM=null;
 function vStamps(){
@@ -148,25 +153,27 @@ function vStamps(){
 }
 function vPages(){
   const ks=list().reverse();if(!ks.length)return '<section class="panel"><h3>Pages</h3><p class="mut">None yet</p></section>';
-  return `<section class="panel"><h3>Pages</h3>${ks.map(k=>{const e=W.days[k],o=open===k;return `<button class="pg2" data-w="open" data-k="${k}" aria-expanded="${o}">${ink(k,D(k).getDate())}<span>${fd(k)}<small>${esc(first(e.txt)||first(e.fw)||'Written elsewhere')}</small></span></button>${o&&(e.txt||e.fw)?`${e.fw?`<p class="mut">Freewrite</p><div class="full">${esc(e.fw)}</div>`:''}${e.txt?`<p class="mut">New material</p><div class="full">${esc(e.txt)}</div>`:''}<button class="next" data-w="copy" data-k="${k}">Copy</button>`:''}`}).join('')}</section>`;
+  return `<section class="panel"><h3>Pages</h3>${ks.map(k=>{const e=W.days[k],o=open===k;return `<button class="pg2" data-w="open" data-k="${k}" aria-expanded="${o}">${ink(k,D(k).getDate())}<span>${fd(k)}<small>${esc(first(e.txt)||first(e.song)||first(e.fw)||'Written elsewhere')}</small></span></button>${o&&(e.txt||e.fw||e.song)?`${e.fw?`<p class="mut">Freewrite</p><div class="full">${esc(e.fw)}</div>`:''}${e.txt?`<p class="mut">New material</p><div class="full">${esc(e.txt)}</div>`:''}${e.song?`<p class="mut">Song</p><div class="full">${esc(e.song)}</div>`:''}<button class="next" data-w="copy" data-k="${k}">Copy</button>`:''}`}).join('')}</section>`;
 }
 const vMore=()=>`<section class="panel"><h3>Private sync</h3><p class="mut"><span id="wss">${syncTxt()}</span></p>${LL.sCode()?'':`<form class="padd" data-wf="pass"><input type="password" placeholder="${ls('llwpass')?'Change on this phone':'Passphrase'}" autocomplete="off" aria-label="Passphrase"><button class="ok" type="submit" aria-label="Save">✓</button></form><p class="mut">Use the same passphrase on both phones. It can’t be recovered.</p>`}<h3>Backup</h3><button class="next" data-w="copyall">Copy all writing</button></section>`;
 function render(){
   const s=streak(),d=doneT();
-  $('#wmeta').textContent=(d?'Done':'Today')+(s?` · ${s}-day streak`:'');ring();
+  $('#wmeta').textContent=(full()?'Done':'Today')+(s?` · ${s}-day streak`:'');ring();
   const g=$('#hol'),h=$('#whol');h.hidden=g.hidden;h.innerHTML=g.innerHTML;h.setAttribute('aria-label',g.getAttribute('aria-label')||'');
   el.querySelectorAll('.tab').forEach(b=>{const o=b.dataset.t===tab;b.classList.toggle('on',o);b.setAttribute('aria-pressed',o)});
   $('#wpage').innerHTML=tab==='stamps'?vStamps():tab==='pages'?vPages():tab==='more'?vMore():vToday();
   room();tick();
 }
 function ring(){
-  const n=doneT()?10:running()&&!isF()?Math.min(9,Math.floor((Date.now()-W.cur.start)/LEN*10)):0;
-  const h=Array.from({length:10},(_,i)=>{const a=2*Math.PI*i/10-Math.PI/2;return `<circle cx="${(42+34*Math.cos(a)).toFixed(1)}" cy="${(42+34*Math.sin(a)).toFixed(1)}" r="6.5" fill="${i<n?'#a47fe0':'var(--line)'}"/>`}).join('');
-  if($('#wr').textContent!==n+'/10'){$('#wdots').innerHTML=h;$('#wr').textContent=n+'/10'}
+  const d=doneT(),el=running()&&!isF()?(Date.now()-W.cur.start)/len():0,T=songOn()?30:10;
+  const n=full()?T:d?10+(isS()?Math.min(19,Math.floor(el*20)):0):Math.min(9,Math.floor(el*10)),q=Math.floor(n/T*10);
+  const h=Array.from({length:10},(_,i)=>{const a=2*Math.PI*i/10-Math.PI/2;return `<circle cx="${(42+34*Math.cos(a)).toFixed(1)}" cy="${(42+34*Math.sin(a)).toFixed(1)}" r="6.5" fill="${i<q?'#a47fe0':'var(--line)'}"/>`}).join('');
+  if($('#wr').textContent!==n+'/'+T){$('#wdots').innerHTML=h;$('#wr').textContent=n+'/'+T}
 }
-function finish(){
+function finish(early){
   const c=W.cur;
   if(isF()){c.warm=1;c.start=0;c.m='';c.t=Date.now();if(c.date!==today())W.cur=null;unlock();const a=document.activeElement;if(a&&a.blur)a.blur();save(100);tab='today';snd('rest');haptic([20,80,40]);if(on){render();scrollTo(0,0)}return}
+  if(isS()){const d=W.days[c.date]||(W.days[c.date]={k:'page',txt:''});d.song=(c.song||'').trim();d.sd=1;d.t=Date.now();W.cur=null;fresh=true;unlock();const a=document.activeElement;if(a&&a.blur)a.blur();save(100);tab='today';snd(early?'fin':'rest');haptic([20,80,40]);if(on){render();scrollTo(0,0)}return}
   W.days[c.date]={k:'page',warm:c.warm||0,fw:(c.fw||'').trim(),txt:(c.txt||'').trim(),t:Date.now()};W.cur=null;fresh=true;unlock();
   const a=document.activeElement;if(a&&a.blur)a.blur();save(100);tab='today';snd('rest');haptic([20,80,40]);if(on){render();scrollTo(0,0)}
 }
@@ -182,18 +189,20 @@ function flip(to,anim){
   if(!anim){sw();return}
   snd('page');haptic(10);scrollTo(0,0);a.classList.add('fo');setTimeout(()=>{sw();a.classList.remove('fo');b.classList.add('fi');setTimeout(()=>b.classList.remove('fi'),520)},310);
 }
-document.addEventListener('ll:pill',()=>{if(!doneT())setTimeout(()=>flip(true,true),1100)});
+document.addEventListener('ll:pill',()=>{if(!full())setTimeout(()=>flip(true,true),1100)});
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-w]');if(!b)return;const w=b.dataset.w,k=b.dataset.k,bz=m=>{if(!b.dataset.hp)haptic(m)};
   if(w==='flip'){flip(!on,true);return}
   if(w==='hol'){$('#hol').click();return}
   if(w==='tab'){const o=TABS.map(t=>t[0]),bk=o.indexOf(b.dataset.t)<o.indexOf(tab);if(tab===b.dataset.t)return;tab=b.dataset.t;snd('page');bz(6);render();const p=$('#wpage');p.style.transformOrigin=bk?'100% 50%':'0 50%';p.style.animation='none';void p.offsetWidth;p.style.animation=(bk?'turnb':'turn')+' .42s cubic-bezier(.25,.8,.35,1)';return}
   if(w==='warm'){const d=doneT(),c=d||cur();c.warm=c.warm?0:1;c.t=Date.now();if(c.warm)snd('check');bz();save();render();return}
-  if(w==='start'||w==='free'){const c=cur();c.m=w==='free'?'f':'w';told=false;c.start=Date.now();c.date=today();snd('check');bz();lock();save();render();return}
+  if(w==='sfin'){finish(true);return}
+  if(w==='sdone'){const d=doneT();if(!d)return;d.sd=d.sd?0:1;if(d.sd&&W.cur&&W.cur.song){d.song=W.cur.song.trim();W.cur=null}d.t=Date.now();if(d.sd){fresh=true;snd('fin')}bz();save();render();scrollTo(0,0);return}
+  if(w==='start'||w==='free'||w==='song'){const c=cur();c.m=w==='free'?'f':w==='song'?'s':'w';told=false;c.start=Date.now();c.date=today();snd('check');bz();lock();save();render();return}
   if(w==='quit'){W.cur.start=0;W.cur.t=Date.now();if(W.cur.date!==today())W.cur=null;unlock();save();render();return}
   if(w==='mon'){let [y,m]=calM;const d=new Date(y,m+ +b.dataset.d,1);calM=[d.getFullYear(),d.getMonth()];render();return}
   if(w==='open'){open=open===k?null:k;snd('key');bz(6);render();return}
-  if(w==='copy'||w==='copyall'){const f=x=>{const e=W.days[x];return [fd(x),e.fw,e.txt].filter(Boolean).join('\n')};navigator.clipboard.writeText(w==='copy'?f(k):list().map(f).join('\n\n---\n\n')).then(()=>toast('Copied'),()=>toast('Copy failed'))}
+  if(w==='copy'||w==='copyall'){const f=x=>{const e=W.days[x];return [fd(x),e.fw,e.txt,e.song].filter(Boolean).join('\n')};navigator.clipboard.writeText(w==='copy'?f(k):list().map(f).join('\n\n---\n\n')).then(()=>toast('Copied'),()=>toast('Copy failed'))}
 });
 document.addEventListener('submit',e=>{const f=e.target.dataset.wf;if(!f)return;e.preventDefault();const i=e.target.querySelector('input'),v=i.value.trim();if(!v)return;
   if(f==='pass'){ls('llwpass',v);ls('llwdirty','1');syncS='';i.blur();render();sync();return}
@@ -210,10 +219,10 @@ document.addEventListener('ll:code',()=>{ls('llwdirty','1');sync()});
 let dayK=today();
 function wake(){if(document.hidden){if(ls('llwdirty'))sync();return}
   if(running()){lock();tick()}
-  if(dayK!==today()){dayK=today();if(!running()){flip(LL.meds()&&!doneT(),false);if(on)render()}}
+  if(dayK!==today()){dayK=today();if(!running()){flip(LL.meds()&&!full(),false);if(on)render()}}
   sync()}
 document.addEventListener('visibilitychange',wake);window.addEventListener('online',sync);
 setInterval(tick,250);setInterval(()=>{if(!document.hidden){if(on)room();if(!running())sync()}},60000);setInterval(()=>{if(on&&!document.hidden)room()},5000);
-if(running()||(LL.meds()&&!doneT()))flip(true,false);
+if(running()||(LL.meds()&&!full()))flip(true,false);
 sync();
 })();
