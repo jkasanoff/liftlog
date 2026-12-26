@@ -182,6 +182,7 @@ h3{font-size:21px;margin:4px 0 6px}
 .inrow input.r.act{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cg fill=%22none%22 stroke-width=%228%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 30a20 20 0 0 1 34-12l5 5M52 11v13H39%22 stroke=%22%23e2705f%22/%3E%3Cpath d=%22M52 35a20 20 0 0 1-34 12l-5-5M12 54V41h13%22 stroke=%22%237f8cab%22/%3E%3C/g%3E%3C/svg%3E"),linear-gradient(var(--sun),var(--sun));background-position:12px 50%,var(--cx,80px) 50%;background-size:23px,2.5px 27px;animation:curr 1.06s step-end infinite}@keyframes curr{50%{background-size:23px,0 0}}
 
 .ins.up b{margin-right:9px}
+.paper .big{display:block;font:600 40px/56px var(--f)}
 </style></head><body>
 <div id="gside"><div id="sky"><svg id="scene" viewBox="0 0 390 240" preserveAspectRatio="xMidYMax slice"></svg><div class="skyt"><div id="greet"></div><div id="clock"></div><div id="sdate"></div></div></div>
 <div class="wrap">
@@ -603,7 +604,20 @@ const QP=[['No human is limited.','Eliud Kipchoge'],['If it’s important, do it
 const hsh=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
 const ENV=`<svg viewBox="0 0 330 112" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect x="80" y="6" width="170" height="100" rx="13" fill="#fffaf0" stroke="#e0cfa8" stroke-width="3"/><path d="M83 14l72 52q10 7 20 0l72-52" fill="none" stroke="#e0cfa8" stroke-width="3" stroke-linejoin="round"/><path d="M165 80c-9-6-12-10-12-15a6.500 6.500 0 0 1 12-3 6.500 6.500 0 0 1 12 3c0 5-3 9-12 15z" fill="var(--red)"/></svg>`;
 let letterAnim=false;
-const qHTML=(stats,q,seal)=>{const op=!seal||openLetter(),an=letterAnim;letterAnim=false;return `<section class="letter"><div class="lst">${stats.map(x=>`<span>${x}</span>`).join('')}</div>${op?`<blockquote class="paper${an?' op':''}">“${q[0]}”<cite>${q[1]}</cite></blockquote>`:`<button class="env" data-a="letter" aria-label="Open letter">${ENV}</button>`}</section>`};
+// more letters, and more often, as a streak grows: [streak needed, text, source]
+const QS=[[3,'There are no shortcuts to any place worth going.','Beverly Sills'],[3,'It never gets easier, you just go faster.','Greg LeMond'],[5,'It’s amazing what we can do if we simply refuse to give up.','Octavia Butler, Bloodchild'],[7,'Storms make trees take deeper roots.','Dolly Parton'],[8,'Nothing will work unless you do.','Maya Angelou'],[10,'Yeah buddy!','Ronnie Coleman'],[14,'Champions keep playing until they get it right.','Billie Jean King'],[21,'I am the greatest. I said that even before I knew I was.','Muhammad Ali'],[30,'Everybody wants to be a bodybuilder, but nobody wants to lift no heavy-ass weights.','Ronnie Coleman']];
+const MILES=[3,5,7,10,14,18,21,25,30,40,50,60,75,90,100,125,150,200,250,300,365,500];
+// decides if today gets a letter and which one; extra is an optional [text, source] built from real numbers
+function streakPick(st,pool,salt,extra){
+  const h=hsh(today()+salt),big=MILES.includes(st);if(st<3||(!big&&h%100>=Math.min(22+st*2,62)))return null;
+  if(extra&&(h>>>8)%3===0)return extra;
+  const ok=pool.filter(q=>q[0]<=st),top=ok.slice(-3),a=big&&(h>>>4)%2?top:ok;return a.length?a[(h>>>6)%a.length].slice(1):extra||null;
+}
+function gymStat(st){
+  let lb=0;const from=Date.now()-st*864e5;for(const e of S.log)if(new Date(e.date+'T23:59')>=from)for(const a of Object.values(e.sets||{}))for(const t of a)lb+=t.w*t.r;
+  return lb>5000?[`<b class="big">${Math.round(lb).toLocaleString()} ${S.unit}</b>`,`lifted in ${st} days`,1]:null;
+}
+const qHTML=(stats,q,seal)=>{const op=!seal||openLetter(),an=letterAnim;letterAnim=false;return `<section class="letter"><div class="lst">${stats.map(x=>`<span>${x}</span>`).join('')}</div>${op?`<blockquote class="paper${an?' op':''}">${q[2]?q[0]:`“${q[0]}”`}<cite>${q[1]}</cite></blockquote>`:`<button class="env" data-a="letter" aria-label="Open letter">${ENV}</button>`}</section>`};
 function lapseCard(){
   if(Object.values(S.cur.sets).some(a=>a.length)||S.cur.stretch||S.cur.cardio)return '';
   const rs=runs().filter(x=>x[0]<today());if(!rs.length)return '';
@@ -623,9 +637,9 @@ function cheerCard(){
   const st=streak();if(st<2)return '';
   const cur=rs[rs.length-1];
   const prevBest=Math.max(0,...rs.slice(0,rs.length-cur[1]).map(x=>x[1]));
-  const h=hsh(today()),isBest=st>prevBest&&st>=3,mile=[7,14,21,30,50,100].includes(st);
-  if(!isBest&&!mile&&!(st>=3&&h%5===0))return '';
-  return qHTML([isBest?`New best: ${st} days`:`Streak: ${st} days`],QP[h%QP.length],true);
+  const isNew=st===prevBest+1&&prevBest>=3,q=streakPick(st,QP.map(x=>[3,...x]).concat(QS),'gym',gymStat(st));
+  if(isNew)return qHTML([`New best: ${st} days`],q||QP[hsh(today())%QP.length],true);
+  return q?qHTML([`Streak: ${st} days`],q,true):'';
 }
 const FOODS=`chicken breast|53|31
 grilled chicken|35|31
@@ -1258,9 +1272,9 @@ applyHol();
 document.addEventListener('submit',e=>{if(e.target.dataset.f!=='cform')return;e.preventDefault();const c=normCode($('#scode').value);if(!c)return;
   LS('llcode',c);try{localStorage.removeItem('llsynced');localStorage.removeItem('llbk')}catch(x){}dirty(true);$('#scode').blur();
   pull().then(()=>{render();toast(locked?'Sync code doesn’t match':'Synced')});document.dispatchEvent(new Event('ll:code'))});
-window.LL={dbUrl,sCode,snd,haptic,hw,stamp,toast,esc,pad,today,HOUR,scene:()=>$('#scene').innerHTML,gym:()=>{const e=doneToday();if(!e)return null;const lift=Object.values(e.sets||{}).some(a=>a.length)&&e.day!=='C',ml=mileOf(e.date);return{t:e.day==='C'?'Cardio':'Day '+e.day,m:e.day==='C'?e.cardio||e.m:e.m,s:stamp(new Date(e.date+'T12:00').getDay(),lift?'lift':e.cardio?'cardio':'stretch',ml||streak()||1,ml)}},redraw:()=>render(),meds:()=>S.medsDate===today()};
+window.LL={streakPick,ENV,dbUrl,sCode,snd,haptic,hw,stamp,toast,esc,pad,today,HOUR,scene:()=>$('#scene').innerHTML,gym:()=>{const e=doneToday();if(!e)return null;const lift=Object.values(e.sets||{}).some(a=>a.length)&&e.day!=='C',ml=mileOf(e.date);return{t:e.day==='C'?'Cardio':'Day '+e.day,m:e.day==='C'?e.cardio||e.m:e.m,s:stamp(new Date(e.date+'T12:00').getDay(),lift?'lift':e.cardio?'cardio':'stretch',ml||streak()||1,ml)}},redraw:()=>render(),meds:()=>S.medsDate===today()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)applyHol()});
-const VER='20261226-210952';
+const VER='20261226-211212';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=v&&v.trim();if(!v||v===VER)return;let done='';try{done=localStorage.getItem('reloadedFor')||''}catch(e){}if(done===v)return;try{localStorage.setItem('reloadedFor',v)}catch(e){}save();location.reload()}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 async function hardRefresh(){try{save();if(window.caches){for(const k of await caches.keys())await caches.delete(k)}if(navigator.serviceWorker){for(const r of await navigator.serviceWorker.getRegistrations())await r.update()}}catch(e){}location.reload()}
@@ -1308,5 +1322,5 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 }
 </script>
-<script src="writing/writing.js?v=20261226-210952"></script>
+<script src="writing/writing.js?v=20261226-211212"></script>
 </body></html>

@@ -136,14 +136,22 @@ function lapse(){
 }
 const warm=(o,st)=>`<section class="ex stc${o?' fin':''}"><div class="row"><h2 style="flex:1">Freewrite for 3 minutes</h2>${st&&!o?'<button class="chip fst" data-w="free">Start</button>':''}${hw(`<button class="chk${o?' on':''}" data-w="warm" aria-pressed="${!!o}" aria-label="Freewrite done">${o?'✓':''}</button>`)}</div></section>`;
 const SONG='Write one bad song, start to finish';
+const WQ=[[3,'Don’t get it right, just get it written.','James Thurber, Fables for Our Time'],[3,'You can always edit a bad page. You can’t edit a blank page.','Jodi Picoult'],[3,'The first draft is just you telling yourself the story.','Terry Pratchett'],[3,'Almost all good writing begins with terrible first efforts.','Anne Lamott, Bird by Bird'],[4,'You can’t use up creativity. The more you use, the more you have.','Maya Angelou'],[5,'First forget inspiration. Habit is more dependable.','Octavia Butler, Furor Scribendi'],[6,'If I waited for perfection, I would never write a word.','Margaret Atwood'],[7,'Content dictates form. Less is more. God is in the details.','Stephen Sondheim, Finishing the Hat'],[9,'The most important thing you can do is do a lot of work.','Ira Glass'],[10,'A professional writer is an amateur who didn’t quit.','Richard Bach'],[12,'Talent is only the starting point.','Irving Berlin'],[14,'Quantity produces quality. If you only write a few things, you’re doomed.','Ray Bradbury'],[21,'Put your ass where your heart wants to be.','Steven Pressfield'],[30,'There is no greater agony than bearing an untold story inside you.','Maya Angelou']];
+let letAnim=false;
+function cheer(){
+  const st=streak();if(st<3)return '';let w=0,sg=0;for(const k of list().slice(-st)){const e=W.days[k];w+=[e.fw,e.txt,e.song].join(' ').split(/\s+/).filter(Boolean).length;if(e.sd)sg++}
+  const ex=sg>=3&&st%2?[`<b class="big">${sg} songs</b>`,`in ${st} days`,1]:w>300?[`<b class="big">${w.toLocaleString()} words</b>`,`in ${st} days`,1]:null;
+  const q=LL.streakPick(st,WQ,'write',ex);if(!q)return '';const op=ls('llwletter')===today(),an=letAnim;letAnim=false;
+  return `<section class="letter"><div class="lst"><span>Streak: ${st} days</span></div>${op?`<blockquote class="paper${an?' op':''}">${q[2]?q[0]:`“${q[0]}”`}<cite>${q[1]}</cite></blockquote>`:`<button class="env" data-w="letter" aria-label="Open letter">${LL.ENV}</button>`}</section>`;
+}
 function vToday(){
   const c=cur(),d=doneT();
   if(running())return `<section class="ex"><div class="tm">${glass}<b id="wtm"></b><button class="lnk" data-w="quit">Cancel</button></div><h2 style="margin-bottom:12px">${isF()?'Freewrite':isS()?SONG:'New material'}</h2><textarea class="sheet" id="wtx" spellcheck="false" placeholder="Write here or anywhere" aria-label="Page">${esc(c[fld()]||'')}</textarea>${isS()?'<div style="height:14px"></div>'+hw('<button class="wgo" data-w="sfin">Song done</button>').replace('"hw"','"hw wide"'):''}</section>`;
   const sr=o=>`<section class="ex stc${o?' fin':''}"><div class="row"><h2 style="flex:1">${SONG}</h2>${o?hw('<button class="chk on" data-w="sdone" aria-pressed="true" aria-label="Song done">✓</button>'):''}</div></section>`;
   const tk=t=>`<section class="ex ticket"><div class="tkh"><small>${fd(today())}</small><h2>${t}</h2><div>${d.sd?'10 min and a song':songOn()?'New material':'10 min'}</div></div><div class="bigst${fresh?' hit':''}">${ink(today(),streak()||1)}</div></section>`;
-  if(d&&full()){const pc=post(fresh?'write':''),h=(pc||tk('Writing done'))+warm(d.warm)+(songOn()?sr(1):'');fresh=false;return h}
+  if(d&&full()){const pc=post(fresh?'write':''),h=cheer()+(pc||tk('Writing done'))+warm(d.warm)+(songOn()?sr(1):'');fresh=false;return h}
   if(d){const h=tk('10 min done')+`<section class="ex" style="padding:20px 18px 10px"><h2 class="as" style="margin-bottom:4px">${SONG}</h2><p class="mut" style="margin:0 0 14px">20 minutes</p>${hw(`<button class="wgo" data-w="song">${c.song?'Continue':'Start'}</button>`).replace('"hw"','"hw wide"')}<button class="lnk" data-w="sdone">Mark done</button></section>`+warm(d.warm);fresh=false;return h}
-  return `${lapse()}${warm(c.warm,1)}<section class="ex" style="padding:20px 18px"><h2 class="as">Write new material for 10 minutes</h2>${hw('<button class="wgo" data-w="start">Start</button>').replace('"hw"','"hw wide"')}</section>${songOn()?sr(0):''}`;
+  return `${lapse()||cheer()}${warm(c.warm,1)}<section class="ex" style="padding:20px 18px"><h2 class="as">Write new material for 10 minutes</h2>${hw('<button class="wgo" data-w="start">Start</button>').replace('"hw"','"hw wide"')}</section>${songOn()?sr(0):''}`;
 }
 let calM=null;
 function vStamps(){
@@ -196,6 +204,7 @@ document.addEventListener('click',e=>{
   if(w==='hol'){$('#hol').click();return}
   if(w==='tab'){const o=TABS.map(t=>t[0]),bk=o.indexOf(b.dataset.t)<o.indexOf(tab);if(tab===b.dataset.t)return;tab=b.dataset.t;snd('page');bz(6);render();const p=$('#wpage');p.style.transformOrigin=bk?'100% 50%':'0 50%';p.style.animation='none';void p.offsetWidth;p.style.animation=(bk?'turnb':'turn')+' .42s cubic-bezier(.25,.8,.35,1)';return}
   if(w==='warm'){const d=doneT(),c=d||cur();c.warm=c.warm?0:1;c.t=Date.now();if(c.warm)snd('check');bz();save();render();return}
+  if(w==='letter'){ls('llwletter',today());letAnim=true;snd('open');bz();render();return}
   if(w==='sfin'){finish(true);return}
   if(w==='sdone'){const d=doneT();if(!d)return;d.sd=d.sd?0:1;if(d.sd&&W.cur&&W.cur.song){d.song=W.cur.song.trim();W.cur=null}d.t=Date.now();if(d.sd){fresh=true;snd('fin')}bz();save();render();scrollTo(0,0);return}
   if(w==='start'||w==='free'||w==='song'){const c=cur();c.m=w==='free'?'f':w==='song'?'s':'w';told=false;c.start=Date.now();c.date=today();snd('check');bz();lock();save();render();return}
