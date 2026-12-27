@@ -207,7 +207,7 @@ document.addEventListener('click',e=>{
   if(w==='letter'){ls('llwletter',today());letAnim=true;snd('open');bz();render();return}
   if(w==='sfin'){finish(true);return}
   if(w==='sdone'){const d=doneT();if(!d)return;d.sd=d.sd?0:1;if(d.sd&&W.cur&&W.cur.song){d.song=W.cur.song.trim();W.cur=null}d.t=Date.now();if(d.sd){fresh=true;snd('fin')}bz();save();render();scrollTo(0,0);return}
-  if(w==='start'||w==='free'||w==='song'){const c=cur();c.m=w==='free'?'f':w==='song'?'s':'w';told=false;c.start=Date.now();c.date=today();snd('check');bz();lock();save();render();return}
+  if(w==='start'||w==='free'||w==='song'){const c=cur();c.m=w==='free'?'f':w==='song'?'s':'w';told=false;ed={b:MAXD,p:null};c.start=Date.now();c.date=today();snd('check');bz();lock();save();render();return}
   if(w==='quit'){W.cur.start=0;W.cur.t=Date.now();if(W.cur.date!==today())W.cur=null;unlock();save();render();return}
   if(w==='mon'){let [y,m]=calM;const d=new Date(y,m+ +b.dataset.d,1);calM=[d.getFullYear(),d.getMonth()];render();return}
   if(w==='open'){open=open===k?null:k;snd('key');bz(6);render();return}
@@ -216,14 +216,24 @@ document.addEventListener('click',e=>{
 document.addEventListener('submit',e=>{const f=e.target.dataset.wf;if(!f)return;e.preventDefault();const i=e.target.querySelector('input'),v=i.value.trim();if(!v)return;
   if(f==='pass'){ls('llwpass',v);ls('llwdirty','1');syncS='';i.blur();render();sync();return}
 });
-/* while a timer runs, text can only be added. Autocorrect is allowed. */
-let told=false;const nope=()=>{haptic(8);if(!told){told=true;toast('Deleting is off until time’s up')}};
-document.addEventListener('beforeinput',e=>{const t=e.target;if(t.id!=='wtx')return;const y=e.inputType||'';
-  if(/^(delete|history)/.test(y)){if(e.cancelable)e.preventDefault();nope();return}
-  if(t.selectionStart!==t.selectionEnd&&!e.isComposing&&/^insert(Text|LineBreak|Paragraph|FromPaste|FromDrop)$/.test(y))t.setSelectionRange(t.selectionEnd,t.selectionEnd)});
-document.addEventListener('input',e=>{const t=e.target;if(t.id!=='wtx'||!running())return;const f=fld(),old=W.cur[f]||'';
-  if(t.value.length<old.length&&e.inputType!=='insertReplacementText'){t.value=old;t.setSelectionRange(old.length,old.length);nope();return}
-  W.cur[f]=t.value;W.cur.t=Date.now();save(5000)});
+/* while a timer runs, only the last MAXD characters typed can be deleted, so typos are fixable. Autocorrect is allowed.
+   ed.b = how many characters can still be deleted, ed.p = where the last edit left the cursor (null: end of the text) */
+const MAXD=4;let told=false,ed={b:MAXD,p:null};
+const nope=()=>{if(!told){told=true;toast('You can only delete 4 characters')}};
+const canDel=(t,from,to)=>to===(ed.p==null?t.value.length:ed.p)&&to-from<=ed.b;
+document.addEventListener('beforeinput',e=>{const t=e.target;if(t.id!=='wtx'||!running())return;const y=e.inputType||'',a=t.selectionStart,b=t.selectionEnd;
+  if(/^(delete|history)/.test(y)){
+    let from=a;if(a===b)from=/Word/.test(y)?t.value.slice(0,b).replace(/\S+\s*$/,'').length:/Line/.test(y)?t.value.lastIndexOf('\n',b-1)+1:/ContentBackward/.test(y)?b-1:-1e9;
+    if(b>0&&!e.isComposing&&!canDel(t,from,b)){if(e.cancelable)e.preventDefault();nope()}return}
+  if(a!==b&&!e.isComposing&&/^insert(Text|LineBreak|Paragraph|FromPaste|FromDrop)$/.test(y)&&!canDel(t,a,b))t.setSelectionRange(b,b)});
+document.addEventListener('input',e=>{const t=e.target;if(t.id!=='wtx'||!running())return;const f=fld(),old=W.cur[f]||'',v=t.value;
+  let q=0;const m=Math.min(old.length,v.length);while(q<m&&old[q]===v[q])q++;let z=0;while(z<m-q&&old[old.length-1-z]===v[v.length-1-z])z++;
+  const gone=old.length-q-z,add=v.length-q-z,at=ed.p==null?old.length:ed.p;
+  if(gone&&e.inputType!=='insertReplacementText'&&!(add&&add>=gone-2)){
+    if(gone-add>ed.b||(!add&&old.length-z!==at&&q+gone!==at&&at-gone!==t.selectionStart)){t.value=old;const c=Math.min(at,old.length);t.setSelectionRange(c,c);nope();return}
+    ed.b-=gone-add}
+  else ed.b=Math.min(MAXD,ed.b+Math.max(0,add-gone));
+  ed.p=t.selectionStart;W.cur[f]=v;W.cur.t=Date.now();save(5000)});
 document.addEventListener('ll:code',()=>{ls('llwdirty','1');sync()});
 let dayK=today();
 function wake(){if(document.hidden){if(ls('llwdirty'))sync();return}
