@@ -28,7 +28,7 @@ h1,h2,h3,.num{font-family:var(--f);font-weight:600;margin:0}
 #greet{font:500 16px var(--f)}#clock{font:600 62px/1 var(--f);letter-spacing:-.5px;font-variant-numeric:tabular-nums;margin:1px 0 3px}#clock small{font-size:20px;margin-left:5px;letter-spacing:0}#clock i{font-style:normal;animation:blink 2s steps(2,jump-none) infinite}
 @keyframes blink{to{opacity:.35}}
 #sdate{font:500 15px var(--f)}
-.cloud{animation:drift 70s linear infinite}.cloud.b{animation-duration:105s;animation-delay:-50s}@keyframes drift{from{transform:translateX(-130px)}to{transform:translateX(520px)}}
+.cloud{animation:drift 70s linear infinite}.cloud.b{animation-duration:105s;animation-delay:-50s}@keyframes drift{from{transform:translateX(var(--c0,-130px))}to{transform:translateX(var(--c1,520px))}}
 .star{animation:tw 3s ease-in-out infinite alternate}@keyframes tw{to{opacity:.25}}
 .drop{animation:fall var(--t) linear var(--d) infinite}@keyframes fall{from{transform:translate(0,-20px)}to{transform:translate(var(--x),260px)}}
 #tree{cursor:pointer;transform-box:fill-box;transform-origin:50% 100%;animation:sway 7s ease-in-out infinite alternate}@keyframes sway{from{transform:rotate(-.8deg)}to{transform:rotate(1deg)}}
@@ -183,6 +183,10 @@ h3{font-size:21px;margin:4px 0 6px}
 
 .ins.up b{margin-right:9px}
 .paper .big{display:block;font:600 40px/56px var(--f)}
+.desk .inrow input{caret-color:var(--sun)}.desk .inrow input::selection{background:color-mix(in srgb,var(--sun) 45%,transparent)}.desk .inrow input:focus{border-color:var(--sun);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--sun) 35%,transparent)}
+@media(hover:hover) and (pointer:fine){button:hover,.hw:hover button{filter:brightness(1.07)}.grove{scrollbar-width:thin}.grove::-webkit-scrollbar{display:block;height:8px}.grove::-webkit-scrollbar-thumb{background:rgba(80,90,120,.45);border-radius:4px}}
+@media(min-width:600px){#bar{background:none;border:0;pointer-events:none}}
+@media(min-width:560px){.wrap{padding-left:20px;padding-right:20px}.grid{max-width:440px;margin:0 auto}.pock{grid-template-columns:repeat(4,minmax(0,1fr))}.pics img{height:210px}.ins b{font-size:46px}.strip .cell{min-height:70px}}
 </style></head><body>
 <div id="gside"><div id="sky"><svg id="scene" viewBox="0 0 390 240" preserveAspectRatio="xMidYMax slice"></svg><div class="skyt"><div id="greet"></div><div id="clock"></div><div id="sdate"></div></div></div>
 <div class="wrap">
@@ -357,7 +361,7 @@ const SHP=[
 ];
 const MILE=[30,50,75,100,150,200,250,300,365,400,500];
 function stamp(dow,kind,txt,mile){
-  const c=mile?'#d9a21f':kind==='cardio'?'var(--sea)':'var(--red)',o=kind==='stretch';
+  const c=mile?'#d9a21f':kind==='cardio'?'#4f8fdc':'#d9604a',o=kind==='stretch';
   const body=mile?`<path d="${poly(16,19.500,16.500)}" stroke-width="1"/><circle cx="20" cy="20" r="13.500" fill="none" stroke="#fff" stroke-width="1.300"/>`:SHP[dow];
   return `<svg viewBox="0 0 40 40" aria-hidden="true"><g fill="${o?'none':c}" stroke="${c}" stroke-linejoin="round" ${o?'stroke-dasharray="3 3"':''}>${o?'<circle cx="20" cy="20" r="15" stroke-width="2.500"/>':body}</g><text class="stx" x="20" y="24.700" text-anchor="middle"${o?' style="fill:var(--ink)"':''}>${txt}</text></svg>`;
 }
@@ -399,7 +403,7 @@ function groveMonths(){
 }
 function groveHTML(){
   const g=groveMonths();if(!g.length)return '';
-  const W=Math.max(372,g.length*78+18),sel=calM[0]+'-'+pad(calM[1]+1),cs=$('#sky').style,dkm=parseInt((cs.getPropertyValue('--s1')||'#8f').trim().slice(1,3),16)<90,t=c=>dkm?mixc(c,'#1b2140',.3):c,gy=x=>138+Math.sin(x/70)*5;
+  const W=Math.max(372,Math.min(innerWidth,560)-26,g.length*78+18),sel=calM[0]+'-'+pad(calM[1]+1),cs=$('#sky').style,dkm=parseInt((cs.getPropertyValue('--s1')||'#8f').trim().slice(1,3),16)<90,t=c=>dkm?mixc(c,'#1b2140',.3):c,gy=x=>138+Math.sin(x/70)*5;
   let hill=`M0 170V${gy(0).toFixed(0)}`;for(let x=20;x<=W+20;x+=20)hill+=`L${x} ${gy(x).toFixed(1)}`;
   return `<div class="grove" id="grove"><svg viewBox="0 0 ${W} 170" preserveAspectRatio="xMidYMax slice" style="width:${W}px"><path d="M0 170V122Q${W/4} 92 ${W/2} 116T${W} 108V170z" fill="var(--gr1)"/><path d="${hill}V170z" fill="var(--gr2)"/>${g.map((v,i)=>{const x=(W-g.length*78)/2+39+i*78,on=v[0]===sel;return `<g class="gt" data-a="gmon" data-m="${v[0]}" role="button" aria-label="${v[0]}, ${v[1]} workouts"><rect x="${x-39}" y="0" width="78" height="170" fill="transparent"/>${treeSVG(v[0],v[1],x,gy(x)+3,.82,t)}<rect x="${x-21}" y="146" width="42" height="20" rx="10" fill="${on?'#f4c94a':'#fffaf0'}" fill-opacity="${on?1:.55}"/><text x="${x}" y="160.500" text-anchor="middle">${new Date(v[0]+'-15T12:00').toLocaleDateString(undefined,{month:'short'})}</text></g>`}).join('')}</svg></div>`;
 }
@@ -413,11 +417,15 @@ function plates(ex,w){
   return `<svg class="plt" viewBox="0 0 ${Math.max(84,x+10)} 60" aria-hidden="true"><path d="M4 30h${Math.max(84,x+10)-8}" stroke="#a3aec6" stroke-width="6" stroke-linecap="round"/>${o}</svg>`;
 }
 let skyKey='',SNOWY=false,fxAt=0;
+const DESK=matchMedia('(hover:hover) and (pointer:fine)').matches;
+// visible part of the scene, in scene units: [left edge, width]
+function view(){const w=innerWidth,H=$('#sky').clientHeight||232;if(w<=430)return[0,390];const k=240/H;return[390-Math.min(w,w/2+280)*k,Math.max(390,w*k)]}
+let rzT=0;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{sky();if(tab==='cal')render()},120)});
 function sky(force){
   const d=new Date(),hh=HOUR(),hr=Math.floor(hh),mm=Math.floor((hh%1)*60+.001);
   $('#clock').innerHTML=`${(hr%12)||12}<i>:</i>${pad(mm)}<small>${hr<12?'AM':'PM'}</small>`;
   const st=streak(),mon=today().slice(0,7);let lv=worked().filter(x=>x.startsWith(mon)).length;if(Object.values(S.cur.sets).some(a=>a.length)&&!S.log.some(e=>e.date===S.cur.date))lv++;
-  const wx=wxk(),sea=SEAS(),key=[Math.floor(hh*6),st,lv,wx,sea,SNOWY,today(),WX&&WX.f,WX&&WX.c].join();
+  const wx=wxk(),sea=SEAS(),key=[Math.floor(hh*6),st,lv,wx,sea,SNOWY,today(),WX&&WX.f,WX&&WX.c,view()].join();
   if(key===skyKey&&!force)return;skyKey=key;
   let i=0;while(i<SKY.length-2&&SKY[i+1][0]<=hh)i++;
   const A=SKY[i],B=SKY[i+1],t=Math.min(1,(hh-A[0])/(B[0]-A[0]));let c1=mixc(A[1],B[1],t),c2=mixc(A[2],B[2],t);const dk=A[4]+(B[4]-A[4])*t;
@@ -433,19 +441,23 @@ function sky(force){
   const N='#1b2140',m=(c,k)=>mixc(c,N,dk*(k||1));
   const wh=sea==='winter'||wx==='snow',g1=m(wh?'#dbe9ee':sea==='fall'?'#d8b566':sea==='spring'?'#a9d88a':'#93cd7a'),g2=m(wh?'#f4f8f6':sea==='fall'?'#c39a4d':sea==='spring'?'#8ccb72':'#74b862');
   root.style.setProperty('--gr1',g1);root.style.setProperty('--gr2',g2);
+  const [X0,VW]=view(),wide=VW>390||X0!==0,mul=Math.max(1,Math.min(4,VW/390));$('#scene').setAttribute('viewBox',`${X0.toFixed(1)} 0 ${VW.toFixed(1)} 240`);
+  $('#scene').style.setProperty('--c0',(X0-130).toFixed(0)+'px');$('#scene').style.setProperty('--c1',(X0+VW+130).toFixed(0)+'px');
   let h='';const R=n=>{const x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x)};
-  if(dk>.3)for(let k=0;k<26;k++)h+=`<circle class="star" style="animation-delay:-${(R(k+9)*3).toFixed(1)}s" cx="${(R(k)*390).toFixed(0)}" cy="${(R(k+50)*120).toFixed(0)}" r="${(.8+R(k+80)*1.3).toFixed(1)}" fill="#fff8dc"/>`;
+  if(dk>.3)for(let k=0;k<26*mul;k++)h+=`<circle class="star" style="animation-delay:-${(R(k+9)*3).toFixed(1)}s" cx="${(X0+R(k)*VW).toFixed(0)}" cy="${(R(k+50)*120).toFixed(0)}" r="${(.8+R(k+80)*1.3).toFixed(1)}" fill="#fff8dc"/>`;
   if(hh>5.700&&hh<18.500){const u=(hh-5.700)/12.800,x=215+u*150,y=150-Math.sin(u*Math.PI)*108;h+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(29+Math.min(st,14)).toFixed(0)}" fill="#ffe9a0" opacity=".35"/><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="21" fill="#ffd86b"/>`}
   else h+=`<path d="M258 32a19 19 0 1 0 19 25 15 15 0 0 1-19-25z" fill="#fff2c4"/>`;
   const cl=(y,s,k)=>`<g class="cloud ${k}" fill="${mixc('#ffffff',c1,dk>.3?.75:.15)}" opacity=".85"><path transform="translate(0 ${y}) scale(${s})" d="M14 30a13 13 0 0 1 1-26 18 18 0 0 1 34-2 14 14 0 0 1 6 28z"/></g>`;
   h+=cl(34,1,'')+cl(80,.7,'b');if(gray)h+=cl(12,1.300,'b')+cl(58,1.100,'');
-  h+=`<path d="M0 172C60 138 130 142 190 160S320 176 390 142V240H0z" fill="${g1}"/><path d="M0 194C80 168 170 186 240 176S350 158 390 170V240H0z" fill="${g2}"/>`;
+  if(wide){const line=f=>{let d=`M${(X0-5).toFixed(0)} 245`;for(let x=X0-5;x<=X0+VW+15;x+=10)d+=`L${x.toFixed(0)} ${f(x).toFixed(1)}`;return d+`L${(X0+VW+15).toFixed(0)} 245z`};
+    h+=`<path d="${line(x=>160-11*Math.cos((x-200)/105)+4*Math.sin(x/61))}" fill="${g1}"/><path d="${line(x=>180+7*Math.sin(x/72+1)+3*Math.sin(x/31))}" fill="${g2}"/>`}
+  else h+=`<path d="M0 172C60 138 130 142 190 160S320 176 390 142V240H0z" fill="${g1}"/><path d="M0 194C80 168 170 186 240 176S350 158 390 170V240H0z" fill="${g2}"/>`;
   const mons=groveMonths().filter(x=>x[0]!==mon).slice(-5).reverse();mons.forEach((x,k)=>{h+=treeSVG(x[0],x[1],250-k*25,160+k*1.500,.3,c=>m(c,.75))});
   const n=Math.min(lv,31);
   h+=`<g id="tree" data-a="tree" role="button" aria-label="${lv} workouts this month"><rect x="268" y="70" width="92" height="112" fill="transparent"/>${treeSVG(mon,n,314,178,1,c=>m(c,.7),leafN)}</g>`;leafN=n;
   const FC=wh?['#d6504a','#d6504a','#e2705f']:['#ffffff','#ffd86b','#f59ab5'];
   for(let k=0;k<Math.min(st,14);k++){const x=24+k*17.500+R(k+4)*8,y=189+R(k+7)*7-(x>150?6:0);h+=`<g fill="${m(FC[k%3],.6)}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${wh?2.600:3.200}"/>${wh?`<circle cx="${(x+4.500).toFixed(1)}" cy="${(y+2).toFixed(1)}" r="2.200"/>`:`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.300" fill="#e0a02c"/>`}</g>`}
-  const wet=wx==='rain'||wx==='storm';if(wx==='snow'||wet||SNOWY)for(let k=0,sl=snowLv(),nk=wet?30:[30,60,85,120][sl];k<nk;k++){const x=(R(k+3)*430-15).toFixed(0),s=!wet;h+=`<g class="drop" style="--t:${s?((5+R(k)*4)*[1,.8,.65,.5][sl]).toFixed(1):(.7+R(k)*.4).toFixed(2)}s;--d:-${(R(k+20)*8).toFixed(1)}s;--x:${s?((R(k+60)-.5)*50).toFixed(0):-24}px">${s?`<circle cx="${x}" cy="0" r="${(1.500+R(k+5)*2).toFixed(1)}" fill="#fff"/>`:`<path d="M${x} 0l-1.500 11" stroke="#cfe3f4" stroke-width="1.800" stroke-linecap="round" opacity=".75"/>`}</g>`}
+  const wet=wx==='rain'||wx==='storm';if(wx==='snow'||wet||SNOWY)for(let k=0,sl=snowLv(),nk=(wet?30:[30,60,85,120][sl])*mul;k<nk;k++){const x=(X0-15+R(k+3)*(VW+40)).toFixed(0),s=!wet;h+=`<g class="drop" style="--t:${s?((5+R(k)*4)*[1,.8,.65,.5][sl]).toFixed(1):(.7+R(k)*.4).toFixed(2)}s;--d:-${(R(k+20)*8).toFixed(1)}s;--x:${s?((R(k+60)-.5)*50).toFixed(0):-24}px">${s?`<circle cx="${x}" cy="0" r="${(1.500+R(k+5)*2).toFixed(1)}" fill="#fff"/>`:`<path d="M${x} 0l-1.500 11" stroke="#cfe3f4" stroke-width="1.800" stroke-linecap="round" opacity=".75"/>`}</g>`}
   $('#scene').innerHTML=h;
 }
 const HG=()=>`<svg id="hgl" class="hg" viewBox="0 0 30 42" aria-hidden="true"><defs><clipPath id="hgt"><path d="M6 5h18c0 8-3 11-7.500 16h-3C9 16 6 13 6 5z"/></clipPath><clipPath id="hgb"><path d="M6 37h18c0-8-3-11-7.500-16h-3C9 26 6 29 6 37z"/></clipPath></defs><rect id="hs1" x="4" y="5" width="22" height="16" fill="#f4c94a" clip-path="url(#hgt)"/><rect id="hs2" x="4" y="37" width="22" height="16" fill="#f4c94a" clip-path="url(#hgb)"/><path id="hs3" d="M15 20v16" stroke="#f4c94a" stroke-width="1.600"/><path d="M6 5c0 8 3 11 7.500 16C9 26 6 29 6 37M24 5c0 8-3 11-7.500 16C21 26 24 29 24 37" fill="none" stroke="var(--mute)" stroke-width="2"/><path d="M3.500 4h23M3.500 38h23" stroke="var(--ink)" stroke-width="3.400" stroke-linecap="round"/></svg>`;
@@ -500,7 +512,11 @@ function padCur(){const i=padEl();if(!i)return;const c=getComputedStyle(i);cvs=c
   const l=parseFloat(c.paddingLeft),w=i.offsetWidth-2*parseFloat(c.borderLeftWidth)-l-parseFloat(c.paddingRight),t=i.value?cvs.measureText(i.value).width:0;i.style.setProperty('--cx',(l+w/2+t/2+(t?2:-1)).toFixed(1)+'px');
   i.style.animationName='none';void i.offsetWidth;i.style.animationName=''}
 function padClose(){const a=document.activeElement;if(a&&a.closest('.inrow'))a.blur();padF=null;padDraw();document.querySelectorAll('input.act').forEach(i=>i.classList.remove('act'))}
-document.addEventListener('focusin',e=>{const t=e.target;if(t.dataset&&t.dataset.f&&t.dataset.id&&t.closest('#list')){padF={f:t.dataset.f,id:t.dataset.id};padFresh=true;padDraw();setTimeout(()=>{const c=t.closest('.ex');if(!c)return;const r=c.getBoundingClientRect(),room=innerHeight-$('#pad').offsetHeight-12;if(r.bottom>room)scrollBy({top:r.bottom-room,behavior:'smooth'})},60)}});
+document.addEventListener('focusin',e=>{const t=e.target;if(t.dataset&&t.dataset.f&&t.dataset.id&&t.closest('#list')){if(DESK){t.select();return}padF={f:t.dataset.f,id:t.dataset.id};padFresh=true;padDraw();setTimeout(()=>{const c=t.closest('.ex');if(!c)return;const r=c.getBoundingClientRect(),room=innerHeight-$('#pad').offsetHeight-12;if(r.bottom>room)scrollBy({top:r.bottom-room,behavior:'smooth'})},60)}});
+document.addEventListener('keydown',e=>{const t=e.target;if(!DESK||e.key!=='Enter'||!t.closest||!t.closest('.inrow')||!t.dataset.f)return;e.preventDefault();
+  const id=t.dataset.id,q=()=>document.querySelector(`#list [data-f="r"][data-id="${id}"]`);if(t.dataset.f==='w'){q().focus();return}
+  t.closest('.ex').querySelector('.ok').click();const r=q();if(r&&!r.classList.contains('bad'))r.focus({preventScroll:true})});
+if(DESK)document.documentElement.classList.add('desk');
 document.addEventListener('keydown',e=>{if(padF&&e.key==='Enter'){e.preventDefault();padKey('ok')}});
 function padKey(k){
   const i=padEl();if(!i){padClose();return}
@@ -1276,7 +1292,7 @@ document.addEventListener('submit',e=>{if(e.target.dataset.f!=='cform')return;e.
   pull().then(()=>{render();toast(locked?'Sync code doesn’t match':'Synced')});document.dispatchEvent(new Event('ll:code'))});
 window.LL={streakPick,ENV,dbUrl,sCode,snd,haptic,hw,stamp,toast,esc,pad,today,HOUR,scene:()=>$('#scene').innerHTML,gym:()=>{const e=doneToday();if(!e)return null;const lift=Object.values(e.sets||{}).some(a=>a.length)&&e.day!=='C',ml=mileOf(e.date);return{t:e.day==='C'?'Cardio':'Day '+e.day,m:e.day==='C'?e.cardio||e.m:e.m,s:stamp(new Date(e.date+'T12:00').getDay(),lift?'lift':e.cardio?'cardio':'stretch',ml||streak()||1,ml)}},redraw:()=>render(),meds:()=>S.medsDate===today()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)applyHol()});
-const VER='20261229-155841';
+const VER='20261229-160203';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=v&&v.trim();if(!v||v===VER)return;if(document.activeElement&&document.activeElement.tagName==='TEXTAREA')return;let done='';try{done=localStorage.getItem('reloadedFor')||''}catch(e){}if(done===v)return;try{localStorage.setItem('reloadedFor',v)}catch(e){}save();location.reload()}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 async function hardRefresh(){try{save();if(window.caches){for(const k of await caches.keys())await caches.delete(k)}if(navigator.serviceWorker){for(const r of await navigator.serviceWorker.getRegistrations())await r.update()}}catch(e){}location.reload()}
@@ -1324,5 +1340,5 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 }
 </script>
-<script src="writing/writing.js?v=20261229-155841"></script>
+<script src="writing/writing.js?v=20261229-160203"></script>
 </body></html>
