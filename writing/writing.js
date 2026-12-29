@@ -216,17 +216,18 @@ document.addEventListener('click',e=>{
 document.addEventListener('submit',e=>{const f=e.target.dataset.wf;if(!f)return;e.preventDefault();const i=e.target.querySelector('input'),v=i.value.trim();if(!v)return;
   if(f==='pass'){ls('llwpass',v);ls('llwdirty','1');syncS='';i.blur();render();sync();return}
 });
-/* while a timer runs, only the last MAXD characters typed can be deleted, so typos are fixable. Autocorrect is allowed.
+/* during the freewrite and the 10 minutes (not the song), only the last MAXD characters typed can be deleted, so typos are fixable. Autocorrect is allowed.
    ed.b = how many characters can still be deleted, ed.p = where the last edit left the cursor (null: end of the text) */
 const MAXD=4;let told=false,ed={b:MAXD,p:null};
 const nope=()=>{if(!told){told=true;toast('You can only delete 4 characters')}};
 const canDel=(t,from,to)=>to===(ed.p==null?t.value.length:ed.p)&&to-from<=ed.b;
-document.addEventListener('beforeinput',e=>{const t=e.target;if(t.id!=='wtx'||!running())return;const y=e.inputType||'',a=t.selectionStart,b=t.selectionEnd;
+document.addEventListener('beforeinput',e=>{const t=e.target;if(t.id!=='wtx'||!running()||isS())return;const y=e.inputType||'',a=t.selectionStart,b=t.selectionEnd;
   if(/^(delete|history)/.test(y)){
     let from=a;if(a===b)from=/Word/.test(y)?t.value.slice(0,b).replace(/\S+\s*$/,'').length:/Line/.test(y)?t.value.lastIndexOf('\n',b-1)+1:/ContentBackward/.test(y)?b-1:-1e9;
     if(b>0&&!e.isComposing&&!canDel(t,from,b)){if(e.cancelable)e.preventDefault();nope()}return}
   if(a!==b&&!e.isComposing&&/^insert(Text|LineBreak|Paragraph|FromPaste|FromDrop)$/.test(y)&&!canDel(t,a,b))t.setSelectionRange(b,b)});
-document.addEventListener('input',e=>{const t=e.target;if(t.id!=='wtx'||!running())return;const f=fld(),old=W.cur[f]||'',v=t.value;
+document.addEventListener('input',e=>{const t=e.target;if(t.id!=='wtx'||!running())return;if(isS()){W.cur.song=t.value;W.cur.t=Date.now();save(5000);return}
+  const f=fld(),old=W.cur[f]||'',v=t.value;
   let q=0;const m=Math.min(old.length,v.length);while(q<m&&old[q]===v[q])q++;let z=0;while(z<m-q&&old[old.length-1-z]===v[v.length-1-z])z++;
   const gone=old.length-q-z,add=v.length-q-z,at=ed.p==null?old.length:ed.p;
   if(gone&&e.inputType!=='insertReplacementText'&&!(add&&add>=gone-2)){
