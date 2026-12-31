@@ -187,6 +187,7 @@ h3{font-size:21px;margin:4px 0 6px}
 @media(hover:hover) and (pointer:fine){button:hover,.hw:hover button{filter:brightness(1.07)}.grove{scrollbar-width:thin}.grove::-webkit-scrollbar{display:block;height:8px}.grove::-webkit-scrollbar-thumb{background:rgba(80,90,120,.45);border-radius:4px}}
 @media(min-width:600px){#bar{background:none;border:0;pointer-events:none}}
 @media(min-width:560px){.wrap{padding-left:20px;padding-right:20px}.grid{max-width:440px;margin:0 auto}.pock{grid-template-columns:repeat(4,minmax(0,1fr))}.pics img{height:210px}.ins b{font-size:46px}.strip .cell{min-height:70px}}
+.ck{position:relative;cursor:pointer;transition:background .25s}.ck::after{content:'';position:absolute;inset:-14px}.ck i{grid-area:1/1;font-style:normal;transition:transform .3s cubic-bezier(.3,1.6,.5,1),opacity .15s}.ck i+i{opacity:0;transform:rotate(-90deg) scale(.4);font-size:22px;line-height:1}.ex.cur{scroll-margin-bottom:calc(125px + env(safe-area-inset-bottom))}.ck[data-a=xoff] i{font-size:22px;line-height:1}.ck.pl{background:var(--sun);color:#4a3208}.ck.pl i{opacity:0;transform:rotate(90deg) scale(.4)}.ck.pl i+i{opacity:1;transform:none}.ck[data-a=xoff]{background:var(--line);color:var(--ink)}
 </style></head><body>
 <div id="gside"><div id="sky"><svg id="scene" viewBox="0 0 390 240" preserveAspectRatio="xMidYMax slice"></svg><div class="skyt"><div id="greet"></div><div id="clock"></div><div id="sdate"></div></div></div>
 <div class="wrap">
@@ -306,6 +307,7 @@ function nightHTML(){
   return `<h3>Tonight</h3>${NIGHT.map(([k,t])=>`<button class="nrow${d.includes(k)?' on':''}" data-a="nitem" data-k="${k}"><span class="mk${d.includes(k)?' on':''}">${d.includes(k)?'✓':''}</span>${t}</button>`).join('')}`;
 }
 // cozy ui: sound, haptics, sky, stamps
+let xtra=null,ckT=0;const ckm=(id,on)=>`<span class="ck" data-a="${on?'xoff':'xset'}" data-id="${id}" role="button" aria-label="${on?'Cancel':'Add a set'}"><i>${on?'×':'✓'}</i><i>+</i></span>`;
 let tab='today',focusId=null,justLog=null,justFin=false,DOTC=null,pockSel=null,lastDone=-1,leafN=-1;
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
 const DBROOT='https://liftlog-177a3-default-rtdb.firebaseio.com/';
@@ -592,7 +594,7 @@ function suggest0(ex){
   if(!L)return{w:null,d:'new',aim:mid};
   const f=L.sets[0],w0=f.w;
   // go up when the first set tops the range and the other sets hold inside it at the same weight
-  if(f.r>=ex.hi&&L.sets.slice(1).every(s=>s.w>=w0&&s.r>=ex.lo))return{w:Math.max(w0+inc(ex),...L.sets.map(s=>s.w)),from:w0,d:'up',aim:ex.lo};
+  if(f.r>=ex.hi&&L.sets.slice(1,2).every(s=>s.w>=w0&&s.r>=ex.lo))return{w:Math.max(w0+inc(ex),...L.sets.slice(0,2).map(s=>s.w)),from:w0,d:'up',aim:ex.lo};
   if(Math.max(...L.sets.map(s=>s.r))<ex.lo){const w=Math.min(rnd(w0*.9,ex),w0-inc(ex));return{w:Math.max(0,w),from:w0,d:'down',aim:ex.lo}}
   return{w:w0,from:w0,d:'same',aim:Math.min(ex.hi,f.r+1)};
 }
@@ -964,9 +966,9 @@ function preview(){
   $('.ring').style.visibility='hidden';$('#bar').hidden=true;
 }
 function card(ex){
-  const sets=S.cur.sets[ex.id]||[],p=plan(ex),sg=suggest(ex),L=lastSession(ex.id),doing=sets.length<p;
+  const sets=S.cur.sets[ex.id]||[],p=plan(ex),sg=suggest(ex),L=lastSession(ex.id),full=sets.length>=p,doing=!full||xtra===ex.id;
   const range=ex.lo+'–'+ex.hi;
-  if(ex.id!==curId())return `<button class="ex mini${doing?'':' dn'}" data-a="focus" data-id="${ex.id}"><span class="th">${ICN[ex.id]}</span><span class="nmx">${esc(ex.n)}<small>${sets.length?sets.map(t=>esc(fmt(t.w))+'×'+esc(t.r)).join(', '):(sg.w!=null?esc(fmt(sg.w))+' '+S.unit+' · ':'')+'2 × '+range}</small></span>${doing?'':'<span class="ck">✓</span>'}</button>`;
+  if(ex.id!==curId())return `<button class="ex mini${doing?'':' dn'}" data-a="focus" data-id="${ex.id}"><span class="th">${ICN[ex.id]}</span><span class="nmx">${esc(ex.n)}<small>${sets.length?sets.map(t=>esc(fmt(t.w))+'×'+esc(t.r)).join(', '):(sg.w!=null?esc(fmt(sg.w))+' '+S.unit+' · ':'')+'2 × '+range}</small></span>${full?ckm(ex.id):''}</button>`;
   const dr=draft[ex.id]||{},wv=dr.w!=null?dr.w:(sg.w!=null?fmt(sg.w):'');
   const eff=[ex.side||'',ex.e==='failure'?(doing&&sg.w!=null?'':'to failure'):'1 rep short of failure'].filter(Boolean).join(' · ');
   const chg=sg.from==null?'':sg.d==='up'?`+${esc(fmt(sg.w-sg.from))} ${S.unit} vs last ${sets.length?'set':'session'}`:sg.d==='down'?`−${esc(fmt(sg.from-sg.w))} ${S.unit} vs last ${sets.length?'set':'session'}`:'';
@@ -974,12 +976,12 @@ function card(ex){
   const reps=fail?'to failure':pv&&pv.w===sg.w?`beat ${esc(pv.r)} reps`:`× ${range} reps`;
   const instr=!doing||sg.w==null?'':`<div class="ins${sg.d==='up'?' up':''}"><b>${sg.d==='up'?spark('tw')+spark('tw')+spark('tw'):''}${esc(fmt(sg.w))} ${S.unit}</b> ${ex.two?'each ':''}${reps}${plates(ex,sg.w)}${chg?`<small>${chg}</small>`:''}</div>`;
   let tiles='';
-  for(let k=0;k<Math.max(p,sets.length);k++){const st=sets[k];
+  for(let k=0;k<Math.max(p,sets.length+(xtra===ex.id?1:0));k++){const st=sets[k];
     tiles+=st?`<div class="tile done${justLog===ex.id+k?' pop':''}">Set ${k+1}<b>${esc(fmt(st.w))} × ${esc(st.r)}</b><button class="x" data-a="del" data-id="${ex.id}" data-i="${k}" aria-label="Delete set">×</button></div>`:`<div class="tile${k===sets.length?' now':''}">Set ${k+1}${L&&L.sets[k]?`<b class="lt">${esc(fmt(L.sets[k].w))} × ${esc(L.sets[k].r)}</b><em>last time</em>`:''}</div>`}
   const act=f=>padF&&padF.id===ex.id&&padF.f===f?' act':'';
   const inp=doing?`<div class="inrow"><input class="w${act('w')}" data-f="w" data-id="${ex.id}" type="text" inputmode="none" autocomplete="off" value="${esc(wv)}" placeholder="${S.unit}" aria-label="Weight"><span class="xx">×</span><input class="r${act('r')}" data-f="r" data-id="${ex.id}" type="text" inputmode="none" autocomplete="off" value="${esc(dr.r||'')}" placeholder="reps" aria-label="Reps done">${hw(`<button class="ok" data-a="log" data-id="${ex.id}" aria-label="Log set">✓</button>`)}</div>`:'';
   const hist=openH.has(ex.id)?`<div class="hist">${history(ex.id,6).map(h=>`<div>${esc(fdate(h.date))} · ${h.sets.map(s=>esc(fmt(s.w))+'×'+esc(s.r)).join(', ')}</div>`).join('')}</div>`:'';
-  return `<section class="ex cur" data-id="${ex.id}"><div class="curh"><span class="th">${ICN[ex.id]}</span><div>${nameBtn(ex)}<div class="sub">2 × ${range}${eff?' · '+eff:''}</div></div>${doing?'':'<span class="ck">✓</span>'}</div>${howBlock(ex)}${instr}<div class="tiles">${tiles}</div>${inp}</section>`;
+  return `<section class="ex cur" data-id="${ex.id}"><div class="curh"><span class="th">${ICN[ex.id]}</span><div>${nameBtn(ex)}<div class="sub">2 × ${range}${eff?' · '+eff:''}</div></div>${full?ckm(ex.id,xtra===ex.id):''}</div>${howBlock(ex)}${instr}<div class="tiles">${tiles}</div>${inp}</section>`;
 }
 function curId(){
   const xs=EX[S.cur.day];if(focusId&&xs.some(x=>x.id===focusId))return focusId;
@@ -1051,7 +1053,7 @@ function toast(msg,undo){
 }
 function finish(extra){
   peek=null;
-  undoSnap=JSON.stringify(S);
+  undoSnap=JSON.stringify(S);xtra=null;
   const e={date:S.cur.date,day:S.cur.day,sets:S.cur.sets,stretch:!!S.cur.stretch,cardio:S.cur.cardio||0};if(isHome())e.h=1;{const m=S.cur.t0?Math.round((Date.now()-S.cur.t0)/6e4):0;if(m>4&&m<180)e.m=m}
   if(Object.values(e.sets).some(a=>a.length)||e.stretch||e.cardio)S.log.push(e);if(Math.random()<.35)S.fq={date:e.date,i:Math.floor(Math.random()*1e6)};
   S.idx++;S.cur=newCur();rest=0;
@@ -1077,7 +1079,11 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
   const a=b.dataset.a,id=b.dataset.id,buzz=ms=>{if(!b.dataset.hp)haptic(ms)};
   if(a==='tab'){const o=['today','week','cal','pock','night','more'],t=b.dataset.t;if(t===tab&&peek==null)return;const bk=o.indexOf(t)<o.indexOf(tab);tab=t;peek=null;padF&&padClose();snd('page');buzz(6);render();const p=$('#page');p.className='';void p.offsetWidth;p.className=bk?'turnb':'turn';const gv=$('#grove');if(gv)gv.scrollLeft=9999;return}
-  if(a==='focus'){const o=curId();focusId=o===id?null:id;snd('page');buzz(6);render();const c=document.querySelector('.ex.cur');if(c)c.scrollIntoView({block:'nearest',behavior:'smooth'});return}
+  if(a==='xset'){
+    if(!b.classList.contains('pl')){document.querySelectorAll('.ck.pl').forEach(x=>x.classList.remove('pl'));b.classList.add('pl');snd('key');buzz(6);clearTimeout(ckT);ckT=setTimeout(()=>b.classList.remove('pl'),4000);return}
+    clearTimeout(ckT);padClose();xtra=focusId=id;snd('page');buzz();render();const c=document.querySelector('.ex.cur');if(c)c.scrollIntoView({block:'nearest',behavior:'smooth'});return}
+  if(a==='xoff'){xtra=focusId=null;delete draft[id];padClose();snd('page');buzz(6);render();return}
+  if(a==='focus'){xtra=null;const o=curId();focusId=o===id?null:id;snd('page');buzz(6);render();const c=document.querySelector('.ex.cur');if(c)c.scrollIntoView({block:'nearest',behavior:'smooth'});return}
   if(a==='slot'){pockSel=pockSel===id?null:id;snd('key');buzz(6);render();return}
   if(a==='tree'){b.classList.remove('shake');void b.getBoundingClientRect();b.classList.add('shake');snd('check');buzz();toast(b.getAttribute('aria-label'));return}
   if(a==='letter'){LS('llletter',letterKey());letterAnim=true;snd('open');buzz();render();return}
@@ -1102,7 +1108,7 @@ document.addEventListener('click',e=>{
     if(!(w>=0)){wi.classList.add('bad');ok=false}
     if(!(r>0&&r<200)){ri.classList.add('bad');ok=false}
     if(!ok)return;
-    const arr=S.cur.sets[id]||(S.cur.sets[id]=[]);arr.push({w,r});if(!S.cur.t0)S.cur.t0=Date.now();justLog=id+(arr.length-1);const full=arr.length>=2;if(full)focusId=null;else focusId=id;padClose();snd(full?'ex':'log');buzz(full?[12,60,18]:14);
+    const arr=S.cur.sets[id]||(S.cur.sets[id]=[]);arr.push({w,r});if(!S.cur.t0)S.cur.t0=Date.now();justLog=id+(arr.length-1);const full=arr.length>=2;xtra=null;if(full)focusId=null;else focusId=id;padClose();snd(full?'ex':'log');buzz(full?[12,60,18]:14);
     delete draft[id];rest=Date.now()+REST;goUntil=0;{const g=$('#hgl');g.classList.remove('flip');void g.getBoundingClientRect();g.classList.add('flip')}
     save();render();tick();return;
   }
@@ -1292,7 +1298,7 @@ document.addEventListener('submit',e=>{if(e.target.dataset.f!=='cform')return;e.
   pull().then(()=>{render();toast(locked?'Sync code doesn’t match':'Synced')});document.dispatchEvent(new Event('ll:code'))});
 window.LL={streakPick,ENV,dbUrl,sCode,snd,haptic,hw,stamp,toast,esc,pad,today,HOUR,scene:()=>$('#scene').innerHTML,gym:()=>{const e=doneToday();if(!e)return null;const lift=Object.values(e.sets||{}).some(a=>a.length)&&e.day!=='C',ml=mileOf(e.date);return{t:e.day==='C'?'Cardio':'Day '+e.day,m:e.day==='C'?e.cardio||e.m:e.m,s:stamp(new Date(e.date+'T12:00').getDay(),lift?'lift':e.cardio?'cardio':'stretch',ml||streak()||1,ml)}},redraw:()=>render(),meds:()=>S.medsDate===today()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)applyHol()});
-const VER='20261229-160203';
+const VER='20261231-211523';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=v&&v.trim();if(!v||v===VER)return;if(document.activeElement&&document.activeElement.tagName==='TEXTAREA')return;let done='';try{done=localStorage.getItem('reloadedFor')||''}catch(e){}if(done===v)return;try{localStorage.setItem('reloadedFor',v)}catch(e){}save();location.reload()}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 async function hardRefresh(){try{save();if(window.caches){for(const k of await caches.keys())await caches.delete(k)}if(navigator.serviceWorker){for(const r of await navigator.serviceWorker.getRegistrations())await r.update()}}catch(e){}location.reload()}
@@ -1340,5 +1346,5 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 }
 </script>
-<script src="writing/writing.js?v=20261229-160203"></script>
+<script src="writing/writing.js?v=20261231-211523"></script>
 </body></html>
