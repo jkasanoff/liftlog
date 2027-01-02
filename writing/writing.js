@@ -97,7 +97,7 @@ const TABS=[['today','Today',PEN],['stamps','Stamps','<path d="M9 13c0-3-2-4-2-6
 const gs=$('#gside'),el=document.createElement('div');el.id='wside';
 el.innerHTML=`<div id="wsky"><svg id="room" viewBox="0 0 390 218" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg><div class="skyt"><div id="wgreet" style="font:500 16px var(--f)"></div><div id="wclock" style="font:600 62px/1 var(--f);letter-spacing:-.5px;margin:1px 0 3px;font-variant-numeric:tabular-nums"></div><div id="wdate" style="font:500 15px var(--f)"></div></div><button class="side" data-w="flip">${ic(DB1)}Gym</button></div>
 <div class="wrap"><header><div><div class="tl"><h1 id="wtitle">Writing</h1><button id="whol" data-w="hol"></button></div><div id="wmeta" style="color:var(--mute);font-size:15px;font-weight:600"></div></div><svg class="ring" viewBox="0 0 84 84" aria-hidden="true"><g id="wdots"></g><text id="wr" style="font-size:17px" x="42" y="48" text-anchor="middle"></text></svg></header>
-<nav>${TABS.map(t=>`<button class="tab" data-w="tab" data-t="${t[0]}"><span>${ic(t[2])}</span>${t[1]}</button>`).join('')}</nav><div id="wpage"></div><button class="morel" data-w="tab" data-t="more" id="wmore">More</button></div>`;
+<nav>${TABS.map(t=>`<button class="tab" data-w="tab" data-t="${t[0]}"><span>${ic(t[2])}</span>${t[1]}</button>`).join('')}</nav><div id="wpage"></div><button class="morel" data-w="tab" data-t="more" id="wmore">Workshop</button></div>`;
 gs.after(el);
 {const b=document.createElement('button');b.className='side';b.dataset.w='flip';b.id='tow';b.innerHTML=ic(PEN)+'Writing';$('#sky').appendChild(b)}
 
