@@ -67,7 +67,8 @@ const css=document.createElement('style');css.id='wcss';css.textContent=`
 #sky .side,#wsky .side{position:absolute;bottom:44px;left:max(20px,calc(50% - 260px));height:40px;border:0;border-radius:21px 18px 22px 17px;padding:0 15px 0 11px;background:light-dark(#fffaf0,#2b3347);color:light-dark(#54432f,#f6ecd6);font:500 15px var(--f);display:flex;align-items:center;gap:6px;box-shadow:0 2px 0 rgba(0,0,0,.14);z-index:3}
 .side::after{content:"";position:absolute;inset:-5px}.side svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
 #wsky{position:relative;height:calc(232px + env(safe-area-inset-top));overflow:hidden;background:var(--wall);color:var(--wk)}#wsky>svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:218px;display:block}
-#wside nav{grid-template-columns:repeat(3,minmax(0,1fr))}#wside .tab.on span{background:#b99bf0;color:#2f2452;box-shadow:0 2px 0 #8e70c9}
+#wside .plq{background:#b99bf0;color:#2f2452;box-shadow:0 2px 0 #8e70c9}#wside .slot.on .plq{background:#eadffc}#wside .shelf{--n:4}
+#wside nav{grid-template-columns:repeat(4,minmax(0,1fr))}#wside .tab.on span{background:#b99bf0;color:#2f2452;box-shadow:0 2px 0 #8e70c9}
 #wclock small{font-size:20px;margin-left:5px;letter-spacing:0}#wclock i{font-style:normal;animation:blink 2s steps(2,jump-none) infinite}
 .wr #toast{background:#b99bf0;color:#2f2452}
 .fst{background:var(--sun);color:var(--sunink);border-color:transparent}.stc h2{line-height:1.2}
@@ -89,7 +90,7 @@ const css=document.createElement('style');css.id='wcss';css.textContent=`
 .steam{animation:stm 3.2s ease-in-out infinite}.steam+.steam{animation-delay:1.3s}@keyframes stm{0%{transform:translateY(5px);opacity:0}40%{opacity:.7}100%{transform:translateY(-8px);opacity:0}}
 `;document.head.appendChild(css);
 const ic=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`,PEN='<path d="M4 20l1-5L16 4l4 4L9 19zM13.5 6.5l4 4"/>',DB1='<path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10"/>';
-const TABS=[['today','Today',PEN],['stamps','Stamps','<path d="M9 13c0-3-2-4-2-6a5 5 0 0 1 10 0c0 2-2 3-2 6M5 17a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4zM5 20.5h14"/>'],['pages','Pages','<path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM14 3v5h5M8.500 13h7M8.500 17h5"/>']];
+const TABS=[['today','Today',PEN],['stamps','Stamps','<path d="M9 13c0-3-2-4-2-6a5 5 0 0 1 10 0c0 2-2 3-2 6M5 17a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4zM5 20.5h14"/>'],['pages','Pages','<path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM14 3v5h5M8.500 13h7M8.500 17h5"/>'],['recs','Records','<path d="M8 4h8v6a4 4 0 0 1-8 0zM8 5.500H4.500c0 3.500 1.200 5 3.700 5M16 5.500h3.500c0 3.500-1.200 5-3.700 5M12 14v3.500M8.500 20h7M10 17.500h4"/>']];
 const gs=$('#gside'),el=document.createElement('div');el.id='wside';
 el.innerHTML=`<div id="wsky"><svg id="room" viewBox="0 0 390 218" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg><div class="skyt"><div id="wgreet" style="font:500 16px var(--f)"></div><div id="wclock" style="font:600 62px/1 var(--f);letter-spacing:-.5px;margin:1px 0 3px;font-variant-numeric:tabular-nums"></div><div id="wdate" style="font:500 15px var(--f)"></div></div><button class="side" data-w="flip">${ic(DB1)}Gym</button></div>
 <div class="wrap"><header><div><div class="tl"><h1 id="wtitle">Writing</h1><button id="whol" data-w="hol"></button></div><div id="wmeta" style="color:var(--mute);font-size:15px;font-weight:600"></div></div><svg class="ring" viewBox="0 0 84 84" aria-hidden="true"><g id="wdots"></g><text id="wr" style="font-size:17px" x="42" y="48" text-anchor="middle"></text></svg></header>
@@ -167,13 +168,51 @@ function vPages(){
   const ks=list().reverse();if(!ks.length)return '<section class="panel"><h3>Pages</h3><p class="mut">None yet</p></section>';
   return `<section class="panel"><h3>Pages</h3>${ks.map(k=>{const e=W.days[k],o=open===k;return `<button class="pg2" data-w="open" data-k="${k}" aria-expanded="${o}">${ink(k,D(k).getDate())}<span>${fd(k)}<small>${esc(first(e.txt)||first(e.song)||first(e.fw)||'Written elsewhere')}</small></span></button>${o&&(e.txt||e.fw||e.song)?`${e.fw?`<p class="mut">Freewrite</p><div class="full">${esc(e.fw)}</div>`:''}${e.txt?`<p class="mut">New material</p><div class="full">${esc(e.txt)}</div>`:''}${e.song?`<p class="mut">Song</p><div class="full">${esc(e.song)}</div>`:''}<button class="next" data-w="copy" data-k="${k}">Copy</button>`:''}`}).join('')}</section>`;
 }
+/* records: counted from finished timers, so writing done elsewhere counts too */
+const RI=(()=>{const D='#4a5670',M='#74819e',P='#8a69cf',PL='#b99bf0',W='#fff6e2',Y='#f4c94a',R='#e2705f',K='#8a6242';
+const l=(d,c,w)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`,r=(x,y,w,h,q,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${c}"/>`,c=(x,y,q,f)=>`<circle cx="${x}" cy="${y}" r="${q}" fill="${f}"/>`;
+const o={
+streak:`<path d="M32 6c9 9 13 14 13 22a13 13 0 0 1-26 0c0-5 3-7 5-11 3 2 4 3 5 5 2-5 3-9 3-16z" fill="#f08c3a"/><path d="M32 23c4 4 6 6 6 10a6 6 0 0 1-12 0c0-3 3-5 6-10z" fill="${Y}"/>`+r(26,42,12,11,2,W)+r(18,52,28,6,3,P),
+mins:r(15,7,34,6,3,K)+r(15,52,34,6,3,K)+`<path d="M20 13h24c0 10-5 14-10 20 5 6 10 9 10 19H20c0-10 5-13 10-19-5-6-10-10-10-20z" fill="#dfeaf6"/><path d="M24 20h16c-2 5-5 8-8 12-3-4-6-7-8-12zM22 52c1-7 6-8 10-9 4 1 9 2 10 9z" fill="${PL}"/>`,
+days:[[14,50,38,8,P],[17,42,34,8,R],[13,34,36,8,'#5b93d6'],[18,26,32,8,Y]].map(q=>r(q[0],q[1],q[2],q[3],2.5,q[4])+r(q[0]+5,q[1]+2.300,4,3.400,1,W)).join('')+`<path d="M33 24L52 6q-16-1-19 18z" fill="${W}"/>`+l('M31 26l12-13',K,2),
+songs:c(32,35,23,'#5d4f8a')+c(32,35,17,'none').replace('/>',' stroke="#8173b3" stroke-width="2"/>')+c(32,35,8.500,PL)+c(32,35,2.200,W),
+month:r(11,14,42,44,6,W)+r(11,14,42,13,6,R)+r(11,21,42,6,0,R)+l('M21 9v9M43 9v9',D,4)+[20,32,44].map(x=>[34,43,52].map(y=>c(x,y,2.800,x===44&&y===52?'#d9cdb4':PL)).join('')).join(''),
+row:`<path d="M24 10h16l9 48H15z" fill="${K}"/><path d="M27 15h10l5 28H22z" fill="${W}"/>`+l('M32 42L42 12',D,3)+r(34.500,20,8,7,2,R)+r(13,52,38,6,3,'#6d4c30'),
+free:`<g transform="rotate(24 32 34)">`+r(27,10,10,36,0,Y)+r(27,5,10,8,3,'#f29a88')+r(27,11,10,4,0,M)+`<path d="M27 46h10l-5 12z" fill="#f2dcb8"/><path d="M30.300 54h3.400L32 58z" fill="${D}"/></g>`,
+words:r(17,6,30,22,3,W)+l('M23 13h18M23 19h12',M,2.500)+r(10,26,44,9,4,D)+`<path d="M13 34h38l6 24H7z" fill="${P}"/>`+[19,27.700,36.300,45].map(x=>c(x,42,2.800,W)).join('')+[17,26.500,37.500,47].map(x=>c(x,50.500,2.800,W)).join('')};
+const x={};for(const k in o)x[k]=`<svg class="icn" viewBox="0 0 64 64" aria-hidden="true">${o[k]}</svg>`;return x})();
+let rec=null,recPop=false;
+function recs(){
+  const ks=list(),E=k=>W.days[k],O={month:'short',day:'numeric'},d1=k=>fd(k,O),pl=(n,w)=>n+' '+w+(n===1?'':'s'),wc=x=>(x||'').split(/\s+/).filter(Boolean).length;
+  const rn=runs().reduce((a,x)=>x[1]>a[1]?x:a,['',0]),from=rn[0]&&key(new Date(D(rn[0]).getTime()-(rn[1]-1)*864e5));
+  const min=ks.reduce((a,k)=>a+10+(E(k).warm?3:0)+(E(k).sd?20:0),0),h=Math.floor(min/60);
+  const sg=ks.filter(k=>E(k).sd),fr=ks.filter(k=>E(k).warm),mo={};ks.forEach(k=>mo[k.slice(0,7)]=(mo[k.slice(0,7)]||0)+1);const bm=Object.keys(mo).sort((a,b)=>mo[b]-mo[a])[0];
+  let r=0,p=null,br=['',0];for(const k of sg){r=p&&Math.round((D(k)-D(p))/864e5)===1?r+1:1;p=k;if(r>br[1])br=[k,r]}
+  const bw=ks.map(k=>[k,Math.max(wc(E(k).txt),wc(E(k).fw),wc(E(k).song))]).sort((a,b)=>b[1]-a[1])[0]||['',0];
+  return [['streak','Longest streak',rn[1],pl(rn[1],'day'),rn[1]>1?d1(from)+' – '+d1(rn[0]):rn[0]&&d1(rn[0])],
+  ['mins','Time spent writing',min,h?`${h} hr${min%60?` ${min%60} min`:''}`:min+' min',ks.length?'Since '+d1(ks[0]):'',h?h+'h '+min%60+'m':min+' min'],
+  ['songs','Songs finished',sg.length,pl(sg.length,'song'),sg.length?'Last one '+d1(sg[sg.length-1]):''],
+  ['days','Days written',ks.length,pl(ks.length,'day'),ks.length?'Since '+d1(ks[0]):''],
+  ['month','Most days in a month',bm?mo[bm]:0,bm?pl(mo[bm],'day'):'',bm?D(bm+'-15').toLocaleDateString(undefined,{month:'long',year:'numeric'}):''],
+  ['row','Most days in a row with a song',br[1],pl(br[1],'day'),br[1]>1?'Ended '+d1(br[0]):br[0]&&d1(br[0])],
+  ['free','Freewrites',fr.length,pl(fr.length,'freewrite'),fr.length?'Last one '+d1(fr[fr.length-1]):'',String(fr.length)],
+  ['words','Most words in one sitting',bw[1],pl(bw[1],'word'),bw[1]?d1(bw[0]):'Counts writing typed in the app',bw[1]?bw[1].toLocaleString():'']];
+}
+function vRecs(){
+  const a=recs(),sel=a.find(x=>x[0]===rec);let h='';
+  for(let i=0;i<a.length;i+=4)h+=`<div class="shelf">${a.slice(i,i+4).map(x=>`<button class="slot${x[2]?'':' no'}${x===sel?' on':''}" data-w="rec" data-k="${x[0]}" aria-pressed="${x===sel}" aria-label="${x[1]}">${RI[x[0]]}<span class="plq">${x[2]?x[5]||x[3]:'—'}</span></button>`).join('')}</div>`;
+  return `<section class="panel"><h3>Records</h3><div class="pock" id="wrec">${h}${sel?`<div class="pbub${recPop?' pop':''}"><span>${sel[1]}</span><b>${sel[2]?sel[3]:'—'}</b>${sel[4]?`<small>${sel[4]}</small>`:''}</div>`:''}</div></section>`;
+}
+function recPlace(){const p=$('#wrec'),b=p&&p.querySelector('.pbub'),t=p&&p.querySelector('.slot.on');recPop=false;if(!b||!t)return;
+  const P=p.getBoundingClientRect(),T=t.getBoundingClientRect(),y=T.top-P.top,cx=T.left-P.left+T.width/2,w=b.offsetWidth,h=b.offsetHeight,up=y>h*.6,l=Math.max(-6,Math.min(p.clientWidth-w+6,cx-w/2));
+  b.style.left=l+'px';b.style.top=(up?y-h-9:y+T.height+13)+'px';b.style.setProperty('--t',(cx-l)+'px');b.classList.add(up?'up':'dn')}
 const vMore=()=>`<section class="panel"><h3>Private sync</h3><p class="mut"><span id="wss">${syncTxt()}</span></p>${LL.sCode()?'':`<form class="padd" data-wf="pass"><input type="password" placeholder="${ls('llwpass')?'Change on this phone':'Passphrase'}" autocomplete="off" aria-label="Passphrase"><button class="ok" type="submit" aria-label="Save">✓</button></form><p class="mut">Use the same passphrase on both phones. It can’t be recovered.</p>`}<h3>Backup</h3><button class="next" data-w="copyall">Copy all writing</button></section>`;
 function render(){
   const s=streak(),d=doneT();
   $('#wmeta').textContent=(full()?'Done':'Today')+(s?` · ${s}-day streak`:'');ring();
   const g=$('#hol'),h=$('#whol');h.hidden=g.hidden;h.innerHTML=g.innerHTML;h.setAttribute('aria-label',g.getAttribute('aria-label')||'');
   el.querySelectorAll('.tab').forEach(b=>{const o=b.dataset.t===tab;b.classList.toggle('on',o);b.setAttribute('aria-pressed',o)});
-  $('#wmore').hidden=tab==='more';$('#wpage').innerHTML=tab==='stamps'?vStamps():tab==='pages'?vPages():tab==='more'?vMore():vToday();
+  $('#wmore').hidden=tab==='more';$('#wpage').innerHTML=tab==='stamps'?vStamps():tab==='pages'?vPages():tab==='recs'?vRecs():tab==='more'?vMore():vToday();if(tab==='recs')recPlace();
   room();tick();
 }
 function ring(){
@@ -203,10 +242,10 @@ function flip(to,anim){
 }
 document.addEventListener('ll:pill',()=>{if(!full())setTimeout(()=>flip(true,true),1100)});
 document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-w]');if(!b)return;const w=b.dataset.w,k=b.dataset.k,bz=m=>{if(!b.dataset.hp)haptic(m)};
+  const b=e.target.closest('[data-w]');if(!b){if(on&&rec&&tab==='recs'&&!e.target.closest('button,a')){rec=null;render()}return}const w=b.dataset.w,k=b.dataset.k,bz=m=>{if(!b.dataset.hp)haptic(m)};
   if(w==='flip'){flip(!on,true);return}
   if(w==='hol'){$('#hol').click();return}
-  if(w==='tab'){const o=TABS.map(t=>t[0]).concat('more'),bk=o.indexOf(b.dataset.t)<o.indexOf(tab);if(tab===b.dataset.t)return;tab=b.dataset.t;if(tab==='more')scrollTo(0,0);snd('page');bz(6);render();const p=$('#wpage');p.style.transformOrigin=bk?'100% 50%':'0 50%';p.style.animation='none';void p.offsetWidth;p.style.animation=(bk?'turnb':'turn')+' .42s cubic-bezier(.25,.8,.35,1)';return}
+  if(w==='tab'){const o=TABS.map(t=>t[0]).concat('more'),bk=o.indexOf(b.dataset.t)<o.indexOf(tab);if(tab===b.dataset.t)return;tab=b.dataset.t;rec=null;if(tab==='more')scrollTo(0,0);snd('page');bz(6);render();const p=$('#wpage');p.style.transformOrigin=bk?'100% 50%':'0 50%';p.style.animation='none';void p.offsetWidth;p.style.animation=(bk?'turnb':'turn')+' .42s cubic-bezier(.25,.8,.35,1)';return}
   if(w==='warm'){const d=doneT(),c=d||cur();c.warm=c.warm?0:1;c.t=Date.now();if(c.warm)snd('check');bz();save();render();return}
   if(w==='letter'){ls('llwletter',today());letAnim=true;snd('open');bz();render();return}
   if(w==='sfin'){finish(true);return}
@@ -214,6 +253,7 @@ document.addEventListener('click',e=>{
   if(w==='start'||w==='free'||w==='song'){const c=cur();c.m=w==='free'?'f':w==='song'?'s':'w';told=false;ed={b:MAXD,p:null};c.start=Date.now();c.date=today();snd('check');bz();lock();save();render();if(matchMedia('(hover:hover) and (pointer:fine)').matches){const x=$('#wtx');if(x){x.focus({preventScroll:true});x.setSelectionRange(x.value.length,x.value.length);x.closest('.ex').scrollIntoView({block:'nearest',behavior:'smooth'})}}return}
   if(w==='quit'){W.cur.start=0;W.cur.t=Date.now();if(W.cur.date!==today())W.cur=null;unlock();save();render();return}
   if(w==='mon'){let [y,m]=calM;const d=new Date(y,m+ +b.dataset.d,1);calM=[d.getFullYear(),d.getMonth()];render();return}
+  if(w==='rec'){rec=rec===k?null:k;recPop=true;snd('key');bz(6);render();return}
   if(w==='open'){open=open===k?null:k;snd('key');bz(6);render();return}
   if(w==='copy'||w==='copyall'){const f=x=>{const e=W.days[x];return [fd(x),e.fw,e.txt,e.song].filter(Boolean).join('\n')};navigator.clipboard.writeText(w==='copy'?f(k):list().map(f).join('\n\n---\n\n')).then(()=>toast('Copied'),()=>toast('Copy failed'))}
 });
