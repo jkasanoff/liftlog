@@ -118,7 +118,7 @@ function room(){
   o+=`<rect y="166" width="390" height="60" fill="${dk}"/><rect y="166" width="390" height="6" fill="${dl}"/>`;
   o+=`<g fill="none" stroke="#4a5670" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M144 164v-32l20-26"/></g><path d="M160 98l28 16-9 9-26-15z" fill="#f4c94a" stroke="#f4c94a" stroke-width="5" stroke-linejoin="round"/><rect x="129" y="160" width="30" height="8" rx="4" fill="#4a5670"/>`;}
   o+=`<g transform="translate(${rm?rm.px+' '+rm.dy:0})">`;
-  const n=Math.min(pages,31);if(W.place!=='apt'){o+='<ellipse cx="205" cy="167" rx="25" ry="3.200" fill="#2a130c" opacity=".25"/>';for(let i=0;i<2+Math.ceil(n/2);i++)o+=`<rect x="${(184+(i*7%5)-2).toFixed(0)}" y="${(164-i*1.900).toFixed(1)}" width="42" height="3" rx="1.200" fill="${i%2?'#f0e6cf':'#fffaf0'}"/>`;}
+  const n=Math.min(pages,31);if(!{apt:1,plane:1}[W.place]){o+='<ellipse cx="205" cy="167" rx="25" ry="3.200" fill="#2a130c" opacity=".25"/>';for(let i=0;i<2+Math.ceil(n/2);i++)o+=`<rect x="${(184+(i*7%5)-2).toFixed(0)}" y="${(164-i*1.900).toFixed(1)}" width="42" height="3" rx="1.200" fill="${i%2?'#f0e6cf':'#fffaf0'}"/>`;}
   o+=`</g><g transform="translate(${rm?rm.sx+' '+(rm.sy??rm.dy):0})">`;
   const C=['#e2705f','#5b93d6','#74b862','#f4c94a','#a47fe0','#e58fb0'];for(let i=0;i<Math.min(songs,{apt:4,plane:6}[W.place]||12);i++){const c=Math.floor(i/6),r=i%6;o+=`<rect x="${316+c*-0+(i*5%7)-3-c*50}" y="${159-r*8}" width="${46-(i*3%8)}" height="8" rx="2.500" fill="${C[i%6]}"/><rect x="${322+(i*5%7)-3-c*50}" y="${161-r*8}" width="4" height="4" rx="1" fill="#fffaf0" opacity=".7"/>`}
   o+='</g>';
