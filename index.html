@@ -138,7 +138,7 @@ button:disabled+.hsw,button[hidden]+.hsw{display:none}
 .slot .icn [stroke="#4a5670"]{stroke:light-dark(#4a5670,#92a0c0)}.slot .icn [fill="#4a5670"]{fill:light-dark(#4a5670,#92a0c0)}.slot .icn [stroke="#74819e"]{stroke:light-dark(#74819e,#b4bfd8)}.slot .icn [fill="#74819e"]{fill:light-dark(#74819e,#b4bfd8)}.slot .icn [stroke="#5a4632"]{stroke:light-dark(#5a4632,#b98d68)}.slot .icn [fill="#5a4632"]{fill:light-dark(#5a4632,#b98d68)}
 .slot.on .icn{transform:scale(1.14) rotate(-4deg)}.slot.no .icn{filter:grayscale(1);opacity:.4}
 .plq{display:block;width:calc(100% - 4px);max-width:92px;background:var(--sun);color:var(--sunink);border-radius:6px;font:600 15px/24px var(--f);text-align:center;white-space:nowrap;box-shadow:0 2px 0 #cfa22c}.slot.on .plq{background:#fff3c4}.slot.no .plq{opacity:.5}
-.morel{display:block;margin:16px auto 4px;padding:12px 30px;min-height:46px;background:none;border:0;font:500 15px var(--f);color:color-mix(in srgb,var(--mute) 58%,var(--bg))}
+.morel svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}.morel[hidden]{display:none}.morel{display:flex;align-items:center;gap:5px;width:max-content;margin:16px auto 4px;padding:12px 30px;min-height:46px;background:none;border:0;font:500 15px var(--f);color:color-mix(in srgb,var(--mute) 58%,var(--bg))}
 #map svg{display:block;width:100%;height:auto;border-radius:34px 29px 36px 28px/30px 35px 28px 34px;border:3px solid var(--line);-webkit-user-select:none;user-select:none}.plc{cursor:pointer;outline:none}.plc:focus-visible>rect{stroke:#fff;stroke-width:3;rx:12px}.plb{transform-box:fill-box;transform-origin:50% 100%}.plb.hop{animation:hop .5s cubic-bezier(.3,1.5,.5,1)}.plc:active .plb{transform:scale(.94)}.mbub{pointer-events:none}.mbub.pop{animation:bub .4s cubic-bezier(.3,1.6,.5,1)}.msn{animation:msn var(--t) linear var(--d) infinite}@keyframes msn{to{transform:translate(14px,345px)}}
 .pbub{position:absolute;z-index:3;background:#fffaf0;color:#54432f;border:3px solid #e8d9b5;border-radius:28px 25px 30px 24px/27px 30px 25px 28px;padding:9px 20px 10px;text-align:center;font:600 15px/1.25 var(--f);white-space:nowrap;max-width:calc(100% + 12px);pointer-events:none;box-shadow:0 6px 0 rgba(40,30,20,.14)}
 .pbub span{display:block;white-space:normal}.pbub b{display:block;font:600 31px/1.15 var(--f);color:#3f3122}.pbub b small{font-size:16px;margin:0 2px 0 3px}.pbub>small{font:600 13px Nunito,sans-serif;color:#7c6847}
@@ -218,7 +218,7 @@ h3{font-size:21px;margin:4px 0 6px}
 <nav><button class="tab" data-a="tab" data-t="today" id="tb-today"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10"/></svg></span>Today</button><button class="tab" data-a="tab" data-t="week" id="tb-week"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span>Week</button><button class="tab" data-a="tab" data-t="cal" id="tb-cal"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 13c0-3-2-4-2-6a5 5 0 0 1 10 0c0 2-2 3-2 6M5 17a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4zM5 20.500h14"/></svg></span>Stamps</button><button class="tab" data-a="tab" data-t="pock" id="tb-pock"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v6a4 4 0 0 1-8 0zM8 5.500H4.500c0 3.500 1.200 5 3.700 5M16 5.500h3.500c0 3.500-1.200 5-3.700 5M12 14v3.500M8.500 20h7M10 17.500h4"/></svg></span>Records</button><button class="tab" data-a="tab" data-t="map" id="tb-map"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L4 7v12l5-2 6 2 5-2V5l-5 2zM9 5v12M15 7v12"/></svg></span>Map</button></nav>
 <div id="page"><div id="strip" class="strip" hidden></div><div id="cal" class="panel" hidden></div><div id="pock" class="panel" hidden></div><div id="map" hidden></div><div id="more" class="panel" hidden></div>
 <main id="list"></main></div>
-<button class="morel" data-a="tab" data-t="more" id="tb-more">Workshop</button><div id="sync"></div>
+<button class="morel" data-a="tab" data-t="more" id="tb-more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.200 7.300a5.300 5.300 0 0 1-7 5.900l-6 6a2.300 2.300 0 0 1-3.300-3.300l6-6a5.300 5.300 0 0 1 5.900-7l-2.900 3 .7 3.600 3.600 .7z"/></svg>Workshop</button><div id="sync"></div>
 </div>
 </div>
 <div id="toast" hidden><span id="tmsg"></span><button data-a="undo">Undo</button></div>
@@ -1236,7 +1236,7 @@ document.addEventListener('submit',e=>{if(e.target.dataset.f!=='cform')return;e.
   pull().then(()=>{render();toast(locked?'Sync code doesn’t match':'Synced')});document.dispatchEvent(new Event('ll:code'))});
 window.LL={streakPick,ENV,dbUrl,sCode,snd,haptic,hw,stamp,toast,esc,pad,today,HOUR,scene:()=>$('#scene').innerHTML,gym:()=>{const e=doneToday();if(!e)return null;const lift=Object.values(e.sets||{}).some(a=>a.length)&&e.day!=='C',ml=mileOf(e.date);return{t:e.day==='C'?'Cardio':'Day '+e.day,m:e.day==='C'?e.cardio||e.m:e.m,s:stamp(new Date(e.date+'T12:00').getDay(),lift?'lift':e.cardio?'cardio':'stretch',ml||streak()||1,ml)}},redraw:()=>render(),meds:()=>S.medsDate===today()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)applyHol()});
-const VER='20270102-073745';
+const VER='20270102-073849';
 // saves the new version, then reloads into it. Does nothing until the new page is really being served
 async function getUpdate(v){
   const r=await fetch('index.html?u='+v,{cache:'reload'});if(!r.ok)return false;const t=await r.clone().text();if(!t.includes("VER='"+v+"'"))return false;
@@ -1295,6 +1295,6 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 }
 </script>
-<script src="writing/places.js?v=20270102-073745"></script>
-<script src="writing/writing.js?v=20270102-073745"></script>
+<script src="writing/places.js?v=20270102-073849"></script>
+<script src="writing/writing.js?v=20270102-073849"></script>
 </body></html>
