@@ -138,7 +138,7 @@ button:disabled+.hsw,button[hidden]+.hsw{display:none}
 .slot .icn [stroke="#4a5670"]{stroke:light-dark(#4a5670,#92a0c0)}.slot .icn [fill="#4a5670"]{fill:light-dark(#4a5670,#92a0c0)}.slot .icn [stroke="#74819e"]{stroke:light-dark(#74819e,#b4bfd8)}.slot .icn [fill="#74819e"]{fill:light-dark(#74819e,#b4bfd8)}.slot .icn [stroke="#5a4632"]{stroke:light-dark(#5a4632,#b98d68)}.slot .icn [fill="#5a4632"]{fill:light-dark(#5a4632,#b98d68)}
 .slot.on .icn{transform:scale(1.14) rotate(-4deg)}.slot.no .icn{filter:grayscale(1);opacity:.4}
 .plq{display:block;width:calc(100% - 4px);max-width:92px;background:var(--sun);color:var(--sunink);border-radius:6px;font:600 15px/24px var(--f);text-align:center;white-space:nowrap;box-shadow:0 2px 0 #cfa22c}.slot.on .plq{background:#fff3c4}.slot.no .plq{opacity:.5}
-.morel svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}.morel[hidden]{display:none}.morel{display:flex;align-items:center;gap:5px;width:max-content;margin:16px auto 4px;padding:12px 30px;min-height:46px;background:none;border:0;font:500 15px var(--f);color:color-mix(in srgb,var(--mute) 58%,var(--bg))}
+.morel svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}.morel.on{background:var(--sun);color:var(--sunink);box-shadow:0 2px 0 #cfa22c;border-radius:24px 20px 26px 19px/20px 25px 19px 24px;animation:squish .4s}.morel{display:flex;align-items:center;gap:5px;width:max-content;margin:16px auto 6px;padding:11px 24px 11px 20px;min-height:46px;background:none;border:0;font:500 15px var(--f);color:color-mix(in srgb,var(--mute) 58%,var(--bg))}
 #map svg{display:block;width:100%;height:auto;border-radius:34px 29px 36px 28px/30px 35px 28px 34px;border:3px solid var(--line);-webkit-user-select:none;user-select:none}.plc{cursor:pointer;outline:none}.plc:focus-visible>rect{stroke:#fff;stroke-width:3;rx:12px}.plb{transform-box:fill-box;transform-origin:50% 100%}.plb.hop{animation:hop .5s cubic-bezier(.3,1.5,.5,1)}.plc:active .plb{transform:scale(.94)}.mbub{pointer-events:none}.mbub.pop{animation:bub .4s cubic-bezier(.3,1.6,.5,1)}.msn{animation:msn var(--t) linear var(--d) infinite}@keyframes msn{to{transform:translate(14px,345px)}}
 .pbub{position:absolute;z-index:3;background:#fffaf0;color:#54432f;border:3px solid #e8d9b5;border-radius:28px 25px 30px 24px/27px 30px 25px 28px;padding:9px 20px 10px;text-align:center;font:600 15px/1.25 var(--f);white-space:nowrap;max-width:calc(100% + 12px);pointer-events:none;box-shadow:0 6px 0 rgba(40,30,20,.14)}
 .pbub span{display:block;white-space:normal}.pbub b{display:block;font:600 31px/1.15 var(--f);color:#3f3122}.pbub b small{font-size:16px;margin:0 2px 0 3px}.pbub>small{font:600 13px Nunito,sans-serif;color:#7c6847}
@@ -1014,10 +1014,10 @@ document.addEventListener('input',e=>{
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
   const a=b.dataset.a,id=b.dataset.id,buzz=ms=>{if(!b.dataset.hp)haptic(ms)};
-  if(a==='tab'){const o=['today','week','cal','pock','map','more'],t=b.dataset.t;if(t===tab&&peek==null)return;const bk=o.indexOf(t)<o.indexOf(tab);tab=t;peek=null;padF&&padClose();snd('page');buzz(6);render();const p=$('#page');p.className='';void p.offsetWidth;p.className=bk?'turnb':'turn';const gv=$('#grove');if(gv)gv.scrollLeft=9999;return}
+  if(a==='tab'){const o=['today','week','cal','pock','map','more'],t=b.dataset.t;if(t===tab&&peek==null)return;if(t==='more'){tab=t;peek=null;padF&&padClose();snd('page');buzz(6);b.classList.add('on');softTo($('#gside'),$('#page'),render);return}const bk=o.indexOf(t)<o.indexOf(tab);tab=t;peek=null;padF&&padClose();snd('page');buzz(6);render();const p=$('#page');p.className='';void p.offsetWidth;p.className=bk?'turnb':'turn';const gv=$('#grove');if(gv)gv.scrollLeft=9999;return}
   if(a==='swap'){const k=b.dataset.b,m=Object.assign({},S.cur.alt);if(id===k)delete m[k];else m[k]=id;if(Object.keys(m).length)S.cur.alt=m;else delete S.cur.alt;
     bubClose();xtra=null;focusId=id;snd('check');buzz();save();render();const c=document.querySelector('.ex.cur');if(c){c.querySelector('.th').classList.add('hug');c.scrollIntoView({block:'nearest',behavior:'smooth'})}return}
-  if(a==='tab'){bubClose();giftNew=null;pockSel=null;if(b.dataset.t==='more')scrollTo(0,0)}
+  if(a==='tab'){bubClose();giftNew=null;pockSel=null}
   if(a==='xset'){
     padClose();xtra=focusId=id;snd('page');buzz();render();const c=document.querySelector('.ex.cur');if(c)c.scrollIntoView({block:'nearest',behavior:'smooth'});return}
   if(a==='xoff'){xtra=null;delete draft[id];padClose();snd('page');buzz(6);render();return}
@@ -1110,7 +1110,13 @@ document.addEventListener('click',e=>{
   else if(a==='impopen'){importOpen=!importOpen;render()}
   else if(a==='import'){try{let v=$('#impbox').value.trim();const o=JSON.parse(v);if(!o||!o.cur||!Array.isArray(o.log))throw 0;undoSnap=JSON.stringify(S);S=o;roll();save();importOpen=false;render();toast('Imported '+S.log.length+' sessions',true)}catch(err){toast('Not a valid backup',false)}}
 });
-const _render=render;render=function(){_render();$('#more').hidden=tab!=='more';$('#tb-more').hidden=tab==='more';if(tab==='more'&&!drag)$('#more').innerHTML=moreHTML();if(padF){if(padEl())padCur();else padClose()};justLog=null};weather();setInterval(()=>{if(!document.hidden)weather()},6e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden)weather()});setInterval(()=>sky(),5000);
+// Workshop's button is at the bottom of the page and its contents start at the top, so fade between the two instead of turning the page
+function softTo(side,page,swap){
+  const go=()=>{swap();scrollTo(0,0)};if(!side.animate||matchMedia('(prefers-reduced-motion:reduce)').matches){go();return}
+  const e=scrollY>30?side:page;page.className='';page.style.animation='none';const f=e.animate([{opacity:1},{opacity:0}],{duration:140,easing:'ease-in',fill:'forwards'});
+  f.onfinish=()=>{go();f.cancel();e.animate([{opacity:0},{opacity:1}],{duration:300,easing:'ease-out'});page.style.animation=''};
+}
+const _render=render;render=function(){_render();$('#more').hidden=tab!=='more';{const m=$('#tb-more'),o=tab==='more';m.classList.toggle('on',o);m.setAttribute('aria-pressed',o)}if(tab==='more'&&!drag)$('#more').innerHTML=moreHTML();if(padF){if(padEl())padCur();else padClose()};justLog=null};weather();setInterval(()=>{if(!document.hidden)weather()},6e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden)weather()});setInterval(()=>sky(),5000);
 render();
 
 // holidays
@@ -1236,7 +1242,7 @@ document.addEventListener('submit',e=>{if(e.target.dataset.f!=='cform')return;e.
   pull().then(()=>{render();toast(locked?'Sync code doesn’t match':'Synced')});document.dispatchEvent(new Event('ll:code'))});
 window.LL={streakPick,ENV,dbUrl,sCode,snd,haptic,hw,stamp,toast,esc,pad,today,HOUR,scene:()=>$('#scene').innerHTML,gym:()=>{const e=doneToday();if(!e)return null;const lift=Object.values(e.sets||{}).some(a=>a.length)&&e.day!=='C',ml=mileOf(e.date);return{t:e.day==='C'?'Cardio':'Day '+e.day,m:e.day==='C'?e.cardio||e.m:e.m,s:stamp(new Date(e.date+'T12:00').getDay(),lift?'lift':e.cardio?'cardio':'stretch',ml||streak()||1,ml)}},redraw:()=>render(),meds:()=>S.medsDate===today()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)applyHol()});
-const VER='20270102-073849';
+const VER='20270102-074432';
 // saves the new version, then reloads into it. Does nothing until the new page is really being served
 async function getUpdate(v){
   const r=await fetch('index.html?u='+v,{cache:'reload'});if(!r.ok)return false;const t=await r.clone().text();if(!t.includes("VER='"+v+"'"))return false;
@@ -1295,6 +1301,6 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 }
 </script>
-<script src="writing/places.js?v=20270102-073849"></script>
-<script src="writing/writing.js?v=20270102-073849"></script>
+<script src="writing/places.js?v=20270102-074432"></script>
+<script src="writing/writing.js?v=20270102-074432"></script>
 </body></html>
