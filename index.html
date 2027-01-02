@@ -198,7 +198,7 @@ h3{font-size:21px;margin:4px 0 6px}
 .hug{animation:hug .4s cubic-bezier(.3,1.6,.5,1)}@keyframes hug{40%{transform:scale(1.16) rotate(-5deg)}}
 :root.t-berry:not(.wr){--bg:light-dark(#fbe7ea,#2a1c2b);--card:light-dark(#fff9f7,#3b293e);--ink:light-dark(#5a3340,#fbeaf0);--mute:light-dark(#85566a,#cdb0c2);--line:light-dark(#f1cdd4,#5a4060);--soft:light-dark(#f9d6de,#5d3350);--blue:light-dark(#a53a5b,#f7b3c8)}
 :root.t-tide:not(.wr){--bg:light-dark(#e1f2ed,#10282e);--card:light-dark(#fafffc,#1a3a41);--ink:light-dark(#22474a,#e9f7ef);--mute:light-dark(#4b6f6e,#a3c4c0);--line:light-dark(#c3e1d7,#2f585f);--soft:light-dark(#cdebdc,#1f534d);--blue:light-dark(#1f6d66,#93e2d2)}
-.bal{animation:drift 150s linear infinite;animation-delay:-62s}.bob{animation:bob 6s ease-in-out infinite alternate}@keyframes bob{from{transform:translateY(58px)}to{transform:translateY(49px)}}.aur{animation:aur 8s ease-in-out infinite alternate}@keyframes aur{from{opacity:.45;transform:translateX(-9px)}to{opacity:1;transform:translateX(9px)}}
+.bal{animation:drift 150s linear infinite;animation-delay:-62s}.bob{animation:xbob 6s ease-in-out infinite alternate}@keyframes xbob{from{transform:translateY(58px)}to{transform:translateY(49px)}}.aur{animation:aur 8s ease-in-out infinite alternate}@keyframes aur{from{opacity:.45;transform:translateX(-9px)}to{opacity:1;transform:translateX(9px)}}
 .flame{transform-box:fill-box;transform-origin:50% 100%;animation:flk .5s ease-in-out infinite alternate}@keyframes flk{to{transform:scale(.92,1.1)}}
 .ctail{transform-box:fill-box;transform-origin:0 100%;animation:tail 2.6s ease-in-out infinite alternate}@keyframes tail{from{transform:rotate(-9deg)}to{transform:rotate(14deg)}}.kty{transform-box:fill-box;transform-origin:50% 100%}.kty.hop{animation:hop .5s cubic-bezier(.3,1.5,.5,1)}@keyframes hop{30%{transform:translateY(-10px) scale(.94,1.08)}70%{transform:scale(1.07,.92)}}
 .luv{position:absolute;width:17px;z-index:3;pointer-events:none;animation:luv 1.1s ease-out forwards}@keyframes luv{from{transform:scale(.3);opacity:0}25%{opacity:1;transform:scale(1.1)}to{transform:translateY(-34px);opacity:0}}
@@ -1471,7 +1471,7 @@ document.addEventListener('submit',e=>{if(e.target.dataset.f!=='cform')return;e.
   pull().then(()=>{render();toast(locked?'Sync code doesn’t match':'Synced')});document.dispatchEvent(new Event('ll:code'))});
 window.LL={streakPick,ENV,dbUrl,sCode,snd,haptic,hw,stamp,toast,esc,pad,today,HOUR,scene:()=>$('#scene').innerHTML,gym:()=>{const e=doneToday();if(!e)return null;const lift=Object.values(e.sets||{}).some(a=>a.length)&&e.day!=='C',ml=mileOf(e.date);return{t:e.day==='C'?'Cardio':'Day '+e.day,m:e.day==='C'?e.cardio||e.m:e.m,s:stamp(new Date(e.date+'T12:00').getDay(),lift?'lift':e.cardio?'cardio':'stretch',ml||streak()||1,ml)}},redraw:()=>render(),meds:()=>S.medsDate===today()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)applyHol()});
-const VER='20270102-010529';
+const VER='20270102-010704';
 function checkUpdate(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=v&&v.trim();if(!v||v===VER)return;if(document.activeElement&&document.activeElement.tagName==='TEXTAREA')return;let done='';try{done=localStorage.getItem('reloadedFor')||''}catch(e){}if(done===v)return;try{localStorage.setItem('reloadedFor',v)}catch(e){}save();location.reload()}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 async function hardRefresh(){try{save();if(window.caches){for(const k of await caches.keys())await caches.delete(k)}if(navigator.serviceWorker){for(const r of await navigator.serviceWorker.getRegistrations())await r.update()}}catch(e){}location.reload()}
@@ -1519,5 +1519,5 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 }
 </script>
-<script src="writing/writing.js?v=20270102-010529"></script>
+<script src="writing/writing.js?v=20270102-010704"></script>
 </body></html>
