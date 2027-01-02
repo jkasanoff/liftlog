@@ -218,7 +218,7 @@ h3{font-size:21px;margin:4px 0 6px}
 <nav><button class="tab" data-a="tab" data-t="today" id="tb-today"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10"/></svg></span>Today</button><button class="tab" data-a="tab" data-t="week" id="tb-week"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span>Week</button><button class="tab" data-a="tab" data-t="cal" id="tb-cal"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 13c0-3-2-4-2-6a5 5 0 0 1 10 0c0 2-2 3-2 6M5 17a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4zM5 20.500h14"/></svg></span>Stamps</button><button class="tab" data-a="tab" data-t="pock" id="tb-pock"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v6a4 4 0 0 1-8 0zM8 5.500H4.500c0 3.500 1.200 5 3.700 5M16 5.500h3.500c0 3.500-1.200 5-3.700 5M12 14v3.500M8.500 20h7M10 17.500h4"/></svg></span>Records</button><button class="tab" data-a="tab" data-t="map" id="tb-map"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L4 7v12l5-2 6 2 5-2V5l-5 2zM9 5v12M15 7v12"/></svg></span>Map</button></nav>
 <div id="page"><div id="strip" class="strip" hidden></div><div id="cal" class="panel" hidden></div><div id="pock" class="panel" hidden></div><div id="map" hidden></div><div id="more" class="panel" hidden></div>
 <main id="list"></main></div>
-<button class="morel" data-a="tab" data-t="more" id="tb-more">Workshop</button><div id="sync"></div><div class="credit">Exercise illustrations: <a href="https://github.com/everkinetic/data" target="_blank" rel="noopener">Everkinetic</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>, cropped and resized</div>
+<button class="morel" data-a="tab" data-t="more" id="tb-more">Workshop</button><div id="sync"></div>
 </div>
 </div>
 <div id="toast" hidden><span id="tmsg"></span><button data-a="undo">Undo</button></div>
@@ -1088,7 +1088,7 @@ function moreHTML(){
   let rem;
   if(!('serviceWorker' in navigator)||!('PushManager' in window))rem=standalone?'<p class="mut">Notifications not supported on this device.</p>':'<p class="mut">Add to Home Screen first: Share → Add to Home Screen. Then open it from the icon.</p>';
   else rem=`<div class="mrow"><span>Wake-up time</span><input type="time" id="waket" value="${esc(S.wake||'07:00')}"></div><button class="next" data-a="sub">${perm==='granted'?'Update reminder':'Turn on reminder'}</button>${code?`<p class="mut">Send me this code once:</p><textarea readonly id="codebox">${esc(code)}</textarea><button class="next" data-a="copycode">Copy code</button>`:''}`;
-  return xtraHTML()+ordHTML()+cloudHTML()+`<button class="next" data-a="refresh">Refresh app · version ${VER}</button><h3>Sound</h3><button class="next" data-a="mute">Sound ${LS('llmute')==='1'?'off':'on'}</button><h3>Units</h3><button class="next" data-a="unit">Weights in ${S.unit} · switch to ${S.unit==='lb'?'kg':'lb'}</button><h3>Reminder</h3>${rem}<h3>Backup</h3><button class="next" data-a="export">Copy backup</button><button class="next" data-a="impopen">Import backup</button>${importOpen?`<textarea id="impbox" placeholder="Paste backup"></textarea><button class="next" data-a="import">Import</button>`:''}`;
+  return xtraHTML()+ordHTML()+cloudHTML()+`<button class="next" data-a="refresh">Refresh app · version ${VER}</button><h3>Sound</h3><button class="next" data-a="mute">Sound ${LS('llmute')==='1'?'off':'on'}</button><h3>Units</h3><button class="next" data-a="unit">Weights in ${S.unit} · switch to ${S.unit==='lb'?'kg':'lb'}</button><h3>Reminder</h3>${rem}<h3>Backup</h3><button class="next" data-a="export">Copy backup</button><button class="next" data-a="impopen">Import backup</button>${importOpen?`<textarea id="impbox" placeholder="Paste backup"></textarea><button class="next" data-a="import">Import</button>`:''}<div class="credit">Exercise illustrations: <a href="https://github.com/everkinetic/data" target="_blank" rel="noopener">Everkinetic</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>, cropped and resized</div>`;
 }
 async function subscribe(){
   try{
@@ -1236,7 +1236,7 @@ document.addEventListener('submit',e=>{if(e.target.dataset.f!=='cform')return;e.
   pull().then(()=>{render();toast(locked?'Sync code doesn’t match':'Synced')});document.dispatchEvent(new Event('ll:code'))});
 window.LL={streakPick,ENV,dbUrl,sCode,snd,haptic,hw,stamp,toast,esc,pad,today,HOUR,scene:()=>$('#scene').innerHTML,gym:()=>{const e=doneToday();if(!e)return null;const lift=Object.values(e.sets||{}).some(a=>a.length)&&e.day!=='C',ml=mileOf(e.date);return{t:e.day==='C'?'Cardio':'Day '+e.day,m:e.day==='C'?e.cardio||e.m:e.m,s:stamp(new Date(e.date+'T12:00').getDay(),lift?'lift':e.cardio?'cardio':'stretch',ml||streak()||1,ml)}},redraw:()=>render(),meds:()=>S.medsDate===today()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)applyHol()});
-const VER='20270102-073707';
+const VER='20270102-073745';
 // saves the new version, then reloads into it. Does nothing until the new page is really being served
 async function getUpdate(v){
   const r=await fetch('index.html?u='+v,{cache:'reload'});if(!r.ok)return false;const t=await r.clone().text();if(!t.includes("VER='"+v+"'"))return false;
@@ -1295,6 +1295,6 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 }
 </script>
-<script src="writing/places.js?v=20270102-073707"></script>
-<script src="writing/writing.js?v=20270102-073707"></script>
+<script src="writing/places.js?v=20270102-073745"></script>
+<script src="writing/writing.js?v=20270102-073745"></script>
 </body></html>
