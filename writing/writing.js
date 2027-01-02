@@ -147,7 +147,7 @@ function lapse(){
   const r=runs();if(!r.length||doneT())return '';const [l,n]=r[r.length-1],m=Math.round((D(today())-D(l))/864e5)-1;
   return m<1?'':`<div class="lst"><span>${m===1?'Missed yesterday':`Missed: ${m} days`}</span><span>Last streak: ${n}</span><span>Best: ${best()}</span></div>`;
 }
-const warm=(o,st)=>`<section class="ex stc${o?' fin':''}"><div class="row"><h2 style="flex:1">Freewrite for 3 minutes</h2>${st&&!o?'<button class="chip fst" data-w="free">Start</button>':''}${hw(`<button class="chk${o?' on':''}" data-w="warm" aria-pressed="${!!o}" aria-label="Freewrite done">${o?'✓':''}</button>`)}</div></section>`;
+let warmNew=false;const warm=(o,st)=>`<section class="ex stc${o?' fin':''}"><div class="row"><h2 style="flex:1">Freewrite for 3 minutes</h2>${st&&!o?'<button class="chip fst" data-w="free">Start</button>':''}${hw(`<button class="chk${o?' on':''}${warmNew?' new':''}" data-w="warm" aria-pressed="${!!o}" aria-label="Freewrite done">${o?'✓':''}</button>`)}</div></section>`;
 const SONG='Write one bad song, start to finish';
 const WQ=[[3,'Don’t get it right, just get it written.','James Thurber, Fables for Our Time'],[3,'You can always edit a bad page. You can’t edit a blank page.','Jodi Picoult'],[3,'The first draft is just you telling yourself the story.','Terry Pratchett'],[3,'Almost all good writing begins with terrible first efforts.','Anne Lamott, Bird by Bird'],[4,'You can’t use up creativity. The more you use, the more you have.','Maya Angelou'],[5,'First forget inspiration. Habit is more dependable.','Octavia Butler, Furor Scribendi'],[6,'If I waited for perfection, I would never write a word.','Margaret Atwood'],[7,'Content dictates form. Less is more. God is in the details.','Stephen Sondheim, Finishing the Hat'],[9,'The most important thing you can do is do a lot of work.','Ira Glass'],[10,'A professional writer is an amateur who didn’t quit.','Richard Bach'],[12,'Talent is only the starting point.','Irving Berlin'],[14,'Quantity produces quality. If you only write a few things, you’re doomed.','Ray Bradbury'],[21,'Put your ass where your heart wants to be.','Steven Pressfield'],[30,'There is no greater agony than bearing an untold story inside you.','Maya Angelou']];
 let letAnim=false;
@@ -222,7 +222,7 @@ function render(){
   const g=$('#hol'),h=$('#whol');h.hidden=g.hidden;h.innerHTML=g.innerHTML;h.setAttribute('aria-label',g.getAttribute('aria-label')||'');
   el.querySelectorAll('.tab').forEach(b=>{const o=b.dataset.t===tab;b.classList.toggle('on',o);b.setAttribute('aria-pressed',o)});
   {const m=$('#wmore'),o=tab==='more';m.classList.toggle('on',o);m.setAttribute('aria-pressed',o)}$('#wpage').innerHTML=tab==='stamps'?vStamps():tab==='pages'?vPages():tab==='recs'?vRecs():tab==='map'&&LP?vMap():tab==='more'?vMore():vToday();if(tab==='recs')recPlace();
-  room();tick();
+  room();tick();steady($('#wside'));
 }
 function ring(){
   const d=doneT(),el=running()&&!isF()?(Date.now()-W.cur.start)/len():0,T=songOn()?30:10;
@@ -255,7 +255,7 @@ document.addEventListener('click',e=>{
   if(w==='flip'){flip(!on,true);return}
   if(w==='hol'){$('#hol').click();return}
   if(w==='tab'){const o=TABS.map(t=>t[0]).concat('more'),bk=o.indexOf(b.dataset.t)<o.indexOf(tab);if(tab===b.dataset.t)return;tab=b.dataset.t;rec=null;snd('page');bz(6);if(tab==='more'){b.classList.add('on');softTo($('#wside'),$('#wpage'),render);return}render();const p=$('#wpage');p.style.transformOrigin=bk?'100% 50%':'0 50%';p.style.animation='none';void p.offsetWidth;p.style.animation=(bk?'turnb':'turn')+' .42s cubic-bezier(.25,.8,.35,1)';return}
-  if(w==='warm'){const d=doneT(),c=d||cur();c.warm=c.warm?0:1;c.t=Date.now();if(c.warm)snd('check');bz();save();render();return}
+  if(w==='warm'){const d=doneT(),c=d||cur();c.warm=c.warm?0:1;c.t=Date.now();if(c.warm)snd('check');bz();save();warmNew=!!c.warm;render();warmNew=false;return}
   if(w==='letter'){ls('llwletter',today());letAnim=true;snd('open');bz();render();return}
   if(w==='sfin'){finish(true);return}
   if(w==='sdone'){const d=doneT();if(!d)return;d.sd=d.sd?0:1;if(d.sd&&W.cur&&W.cur.song){d.song=W.cur.song.trim();W.cur=null}d.t=Date.now();if(d.sd){fresh=true;snd('fin')}bz();save();render();scrollTo(0,0);return}
