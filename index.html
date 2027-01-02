@@ -16,7 +16,10 @@
 *{box-sizing:border-box;min-width:0}
 html{overflow-x:clip;touch-action:manipulation;-webkit-text-size-adjust:100%;background:var(--bg)}
 body{margin:0;background-color:var(--bg);color:var(--ink);font:500 16px/1.4 Nunito,ui-rounded,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;isolation:isolate}
-.wrap{max-width:560px;margin:0 auto;padding:0 14px calc(130px + env(safe-area-inset-bottom));position:relative}
+.wrap{max-width:560px;margin:0 auto;padding:0 14px calc(10px + env(safe-area-inset-bottom));position:relative}
+/* room for the Finish and timer bar, or the number pad, only while one is showing */
+:root:not(.wr):has(#bar:not([hidden]) :is(#rest:not([hidden]),#fin:not([hidden]):not(:disabled))) .wrap{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+:root:not(.wr):has(#pad:not([hidden])) .wrap{padding-bottom:260px}
 button{font:inherit;color:inherit;cursor:pointer}[hidden]{display:none!important}
 button:active{transform:scale(.95)}button{transition:transform .15s cubic-bezier(.3,1.8,.5,1)}
 button:focus-visible,input:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
@@ -1233,7 +1236,7 @@ document.addEventListener('submit',e=>{if(e.target.dataset.f!=='cform')return;e.
   pull().then(()=>{render();toast(locked?'Sync code doesn’t match':'Synced')});document.dispatchEvent(new Event('ll:code'))});
 window.LL={streakPick,ENV,dbUrl,sCode,snd,haptic,hw,stamp,toast,esc,pad,today,HOUR,scene:()=>$('#scene').innerHTML,gym:()=>{const e=doneToday();if(!e)return null;const lift=Object.values(e.sets||{}).some(a=>a.length)&&e.day!=='C',ml=mileOf(e.date);return{t:e.day==='C'?'Cardio':'Day '+e.day,m:e.day==='C'?e.cardio||e.m:e.m,s:stamp(new Date(e.date+'T12:00').getDay(),lift?'lift':e.cardio?'cardio':'stretch',ml||streak()||1,ml)}},redraw:()=>render(),meds:()=>S.medsDate===today()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)applyHol()});
-const VER='20270102-073226';
+const VER='20270102-073345';
 // saves the new version, then reloads into it. Does nothing until the new page is really being served
 async function getUpdate(v){
   const r=await fetch('index.html?u='+v,{cache:'reload'});if(!r.ok)return false;const t=await r.clone().text();if(!t.includes("VER='"+v+"'"))return false;
@@ -1292,6 +1295,6 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 }
 </script>
-<script src="writing/places.js?v=20270102-073226"></script>
-<script src="writing/writing.js?v=20270102-073226"></script>
+<script src="writing/places.js?v=20270102-073345"></script>
+<script src="writing/writing.js?v=20270102-073345"></script>
 </body></html>
