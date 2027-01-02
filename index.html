@@ -159,12 +159,7 @@ h3{font-size:21px;margin:4px 0 6px}
 .mk{width:32px;height:32px;border-radius:50%;border:3px solid var(--line);display:inline-grid;place-items:center;color:#fff;font-size:16px;flex:none}.mk.on{background:light-dark(#6faa55,#7fb969);border-color:transparent}
 .mut{color:var(--mute);font-size:15px;margin:6px 0}.mrow{display:flex;align-items:center;justify-content:space-between;min-height:52px}.mrow input{width:auto;height:46px;font-size:17px}
 #more textarea{width:100%;min-height:80px;font:12px ui-monospace,monospace;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:8px;margin:6px 0}#more .next{margin:6px 0}
-/* protein */
-.protb{display:flex;align-items:center;gap:16px;margin-bottom:10px}.jar{width:70px;height:84px;flex:none}.ptot{font-size:16px;color:var(--mute);font-weight:600}.ptot b{font:600 38px/1 var(--f);color:var(--ink)}
-.wave{animation:wv 3.5s linear infinite}@keyframes wv{to{transform:translateX(-28px)}}
 .padd{display:flex;gap:8px}.padd input{font:600 17px Nunito,sans-serif;text-align:left}
-.prow{display:flex;align-items:center;gap:8px;min-height:48px;border-top:2px dotted var(--line)}.padd+.prow{margin-top:10px}.pn{flex:1}.pn small{display:block;font-size:13px;color:var(--mute)}
-.pg{background:none;border:0;font:600 18px var(--f);min-height:44px;padding:0 6px}.pgi{width:84px;height:42px;font-size:18px}
 #sync,.credit{font-size:13px;color:var(--mute);text-align:center;margin-top:12px}.credit a{color:inherit}
 /* pill */
 .pill{position:relative;width:84px;height:84px;border:0;padding:0;background:none;display:flex;gap:3px;animation:bob 2.2s ease-in-out infinite}.pill.pop{animation:none}@keyframes bob{50%{transform:translateY(-4px)}}
@@ -604,10 +599,6 @@ function sky(force){
 }
 const HG=()=>`<svg id="hgl" class="hg" viewBox="0 0 30 42" aria-hidden="true"><defs><clipPath id="hgt"><path d="M6 5h18c0 8-3 11-7.500 16h-3C9 16 6 13 6 5z"/></clipPath><clipPath id="hgb"><path d="M6 37h18c0-8-3-11-7.500-16h-3C9 26 6 29 6 37z"/></clipPath></defs><rect id="hs1" x="4" y="5" width="22" height="16" fill="#f4c94a" clip-path="url(#hgt)"/><rect id="hs2" x="4" y="37" width="22" height="16" fill="#f4c94a" clip-path="url(#hgb)"/><path id="hs3" d="M15 20v16" stroke="#f4c94a" stroke-width="1.600"/><path d="M6 5c0 8 3 11 7.500 16C9 26 6 29 6 37M24 5c0 8-3 11-7.500 16C21 26 24 29 24 37" fill="none" stroke="var(--mute)" stroke-width="2"/><path d="M3.500 4h23M3.500 38h23" stroke="var(--ink)" stroke-width="3.400" stroke-linecap="round"/></svg>`;
 function glass(p){const a=$('#hs1'),b=$('#hs2');if(!a)return;a.setAttribute('y',5+15*p);b.setAttribute('y',37-14*p);$('#hs3').style.opacity=p<1?1:0}
-function jar(pct){
-  const y=78-58*pct/100;
-  return `<svg class="jar" viewBox="0 0 70 84" aria-hidden="true"><defs><clipPath id="jc"><path d="M14 18h42c5 4 8 9 8 15v35c0 7-4 12-11 12H17C10 80 6 75 6 68V33c0-6 3-11 8-15z"/></clipPath></defs><path d="M14 18h42c5 4 8 9 8 15v35c0 7-4 12-11 12H17C10 80 6 75 6 68V33c0-6 3-11 8-15z" fill="var(--bg)"/><g clip-path="url(#jc)">${pct>0?`<path class="wave" d="M0 ${y}q7-4 14 0t14 0 14 0 14 0 14 0 14 0 14 0 14 0V90H0z" fill="${pct>=100?'#8cc46f':'#f4c94a'}"/>`:''}</g><path d="M14 18h42c5 4 8 9 8 15v35c0 7-4 12-11 12H17C10 80 6 75 6 68V33c0-6 3-11 8-15z" fill="none" stroke="var(--line)" stroke-width="3"/><rect x="12" y="6" width="46" height="12" rx="5" fill="var(--red)"/><path d="M14 36v22" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".55"/></svg>`;
-}
 function bests(id){let b=null;for(const e of S.log.concat([S.cur]))for(const s of (e.sets&&e.sets[id])||[])if(!b||(id==='xap'?s.w<b.w:s.w>b.w)||(s.w===b.w&&s.r>b.r))b={w:s.w,r:s.r,date:e.date};return b}
 // the map tab: pick gym, home gym or bodyweight. Drawn fresh for each season
 const MAP=(()=>{
@@ -886,290 +877,6 @@ function cheerCard(){
   if(isNew)return qHTML([`New best: ${st} days`],q||QP[hsh(today())%QP.length],true);
   return q?qHTML([`Streak: ${st} days`],q,true):'';
 }
-const FOODS=`chicken breast|53|31
-grilled chicken|35|31
-chicken thigh|25|26
-rotisserie chicken|45|
-chicken tenders|30|
-chicken nuggets|15|
-chicken wings|36|
-fried chicken|40|
-chicken salad sandwich|25|
-chicken sandwich|30|
-chicken caesar salad|35|
-chicken caesar wrap|32|
-chicken burrito|40|
-chicken burrito bowl|45|
-chipotle chicken bowl|50|
-chicken quesadilla|40|
-chicken parm|45|
-chicken stir fry|30|
-chicken noodle soup|15|
-chicken shawarma|35|
-chicken tikka masala|35|
-butter chicken|30|
-chicken curry|30|
-chicken wrap|30|
-chicken fajitas|35|
-chicken fried rice|25|
-chicken pad thai|30|
-chicken teriyaki|35|
-chicken and rice|40|
-turkey sandwich|28|
-turkey burger|25|
-ground turkey|22|27
-deli turkey|15|17
-turkey club|30|
-steak|60|26
-ribeye|55|24
-sirloin|50|28
-filet mignon|45|28
-burger|25|
-hamburger|25|
-cheeseburger|30|
-double cheeseburger|45|
-big mac|25|
-ground beef|28|26
-meatballs|20|
-beef jerky|9|33
-roast beef sandwich|30|
-philly cheesesteak|40|
-cheesesteak|40|
-beef tacos|25|
-tacos|20|
-beef burrito|35|
-chili|25|
-pot roast|40|
-brisket|40|28
-pulled pork sandwich|30|
-pulled pork|30|25
-pork chop|35|27
-pork tenderloin|30|26
-bacon|9|
-ham|15|18
-sausage|10|
-breakfast sausage|10|
-blt|15|
-carnitas bowl|45|
-salmon|40|25
-canned tuna|32|26
-tuna|32|26
-tuna salad sandwich|25|
-tuna salad|20|
-tuna melt|28|
-tuna steak|45|
-shrimp|24|24
-cod|35|20
-tilapia|40|23
-white fish|35|20
-fish tacos|25|
-sushi roll|12|
-sashimi|25|
-poke bowl|35|
-fish and chips|30|
-crab cakes|20|
-lobster roll|25|
-sardines|22|25
-egg|6|13
-eggs|6|13
-egg whites|26|11
-omelet|20|
-egg sandwich|18|
-breakfast burrito|25|
-bacon egg and cheese|22|
-scrambled eggs|12|
-quiche|12|
-greek yogurt|17|10
-yogurt|8|4
-skyr|17|11
-cottage cheese|25|11
-milk|8|3.4
-chocolate milk|8|
-fairlife milk|13|
-cheese slice|5|
-cheese|7|25
-cheddar|7|25
-mozzarella sticks|12|
-string cheese|7|
-ice cream|5|
-latte|13|
-cappuccino|8|
-protein shake|25|
-whey protein|24|
-protein powder|24|
-premier protein|30|
-core power|26|
-core power elite|42|
-muscle milk|25|
-protein bar|20|
-quest bar|21|
-rxbar|12|
-clif bar|10|
-kind bar|6|
-protein smoothie|25|
-smoothie|6|
-acai bowl|6|
-tofu|24|12
-tempeh|21|19
-edamame|18|11
-lentils|18|9
-black beans|15|9
-beans|15|9
-chickpeas|15|9
-hummus|2|8
-peanut butter|7|25
-pb&j|12|
-peanut butter sandwich|12|
-almonds|6|21
-nuts|5|20
-peanuts|7|26
-seitan|25|25
-beyond burger|20|
-impossible burger|19|
-veggie burger|12|
-falafel wrap|15|
-bean burrito|15|
-quinoa|8|4.4
-oatmeal|6|
-overnight oats|15|
-granola|4|
-cereal|10|
-bagel|10|
-bagel with cream cheese|11|
-bagel with lox|20|
-toast|4|
-bread|4|9
-english muffin|5|
-pancakes|12|
-waffles|8|
-french toast|15|
-avocado toast|8|
-avocado toast with egg|14|
-croissant|5|
-muffin|6|
-banana|1|1
-apple|0.5|0.3
-pasta|14|5
-spaghetti and meatballs|30|
-spaghetti|14|
-mac and cheese|15|
-lasagna|30|
-pizza|12|
-pepperoni pizza|13|
-ramen|25|
-instant ramen|9|
-pho|30|
-pad thai|25|
-fried rice|15|
-rice|4|2.7
-burrito bowl|35|
-burrito|30|
-salad|3|
-caesar salad|8|
-cobb salad|35|
-grilled cheese|15|
-cheese quesadilla|20|
-quesadilla|25|
-nachos|20|
-hot dog|10|
-corn dog|8|
-bratwurst|15|
-gyro|30|
-kebab|40|
-dal|12|
-sandwich|20|
-sub sandwich|35|
-footlong|40|
-italian sub|30|
-club sandwich|30|
-wrap|25|
-soup|8|
-clam chowder|10|
-minestrone|6|
-beef stew|30|
-pot pie|20|
-dumplings|15|
-spring rolls|4|
-bibimbap|25|
-tamales|12|
-enchiladas|25|
-crunchwrap|16|
-egg mcmuffin|17|
-mcchicken|14|
-chick-fil-a sandwich|29|
-chick-fil-a nuggets|25|
-mcnuggets|23|
-fries|4|
-chips|2|
-popcorn|3|
-cookie|2|
-chocolate|2|
-beer|2|
-wine|0|
-coffee|0|
-`.trim().split('\n').map(l=>{const [n,g,p]=l.split('|');return{n,g:+g,p:p?+p:null,t:n.split(/[\s&-]+/).map(w=>w.replace(/s$/,''))}});
-const P_TARGET=112;
-const norm=s=>s.toLowerCase().replace(/[^a-z0-9&.\s-]/g,' ').replace(/\s+/g,' ').trim();
-function parseFood(raw){
-  let s=norm(raw),mult=1,grams=null;
-  const words={half:.5,one:1,two:2,three:3,four:4,a:1,an:1};
-  let m=s.match(/^(\d+(?:\.\d+)?|half|one|two|three|four)\s*(g|grams?|oz|ounces?)?\s+(?:of\s+)?(.*)$/);
-  if(m){const n=words[m[1]]??+m[1];if(m[2]&&/^g/.test(m[2]))grams=n;else if(m[2])grams=n*28.35;else mult=n;s=m[3]}
-  s=s.replace(/^(?:a |an )?(?:slices?|pieces?|cups?|bowls?|servings?|scoops?|cans?|plates?|orders?)\s+(?:of\s+)?/,'').replace(/^(?:a|an)\s+/,'');
-  return{s,mult,grams};
-}
-function matchFood(s){
-  const q=s.split(/[\s&-]+/).filter(Boolean).map(w=>w.replace(/s$/,''));if(!q.length)return null;
-  let best=null,bs=0;
-  for(const f of FOODS){
-    if(f.n===s)return f;
-    const hit=q.filter(w=>f.t.includes(w)).length;if(!hit)continue;
-    const sc=hit/Math.max(q.length,f.t.length)+(q.every(w=>f.t.includes(w))?.3:0);
-    if(sc>bs){bs=sc;best=f}
-  }
-  return bs>=.5?best:null;
-}
-function guessProtein(raw){
-  const r=norm(raw);let m;
-  if((m=r.match(/^(\d+(?:\.\d+)?)\s*(?:g|grams?)?(?:\s*(?:of\s+)?protein)?$/)))return{g:Math.round(+m[1]),src:'you'};
-  if((m=r.match(/^(\d+(?:\.\d+)?)\s*g\s+(?:of\s+)?protein\b\s*(.*)$/))){if(m[2])(S.pfoods||(S.pfoods={}))[norm(m[2])]=Math.round(+m[1]);return{g:Math.round(+m[1]),src:'you'}}
-  if((m=r.match(/^(.*\D)\s+(\d+(?:\.\d+)?)\s*g(?:rams?)?(?:\s+(?:of\s+)?protein)?$/))){(S.pfoods||(S.pfoods={}))[norm(m[1])]=Math.round(+m[2]);return{g:Math.round(+m[2]),src:'you'}}
-  const key=r;if(S.pfoods&&S.pfoods[key]!=null)return{g:S.pfoods[key],src:'you'};
-  const {s,mult,grams}=parseFood(raw),f=matchFood(s);if(!f)return null;
-  let g=grams!=null&&f.p!=null?grams*f.p/100:f.g*mult;
-  return{g:Math.round(g),src:f.n};
-}
-function protState(){if(!S.prot||S.prot.date!==today())S.prot={date:today(),items:[]};return S.prot}
-let pEdit=-1;
-function protHTML(){
-  const P=protState(),tot=Math.round(P.items.reduce((a,x)=>a+(x.g||0),0)),pct=Math.min(100,tot/P_TARGET*100);
-  return `<section class="ex prot"><div class="protb">${jar(pct)}<div><h2>Protein</h2><div class="ptot"><b>${tot}</b> / ${P_TARGET} g</div></div></div>
-<form class="padd" data-f="pform"><input id="pin" placeholder="Add food" autocomplete="off" autocapitalize="off" enterkeyhint="done" aria-label="Food"><button class="ok" type="submit" aria-label="Add">+</button></form>
-${P.items.map((x,i)=>`<div class="prow"><span class="pn">${esc(x.n)}${x.src&&x.src!=='you'&&x.src!==norm(x.n)?`<small>≈ ${esc(x.src)}</small>`:''}</span>${pEdit===i?`<input class="pgi" data-i="${i}" type="number" inputmode="numeric" value="${x.g??''}" aria-label="Grams">`:`<button class="pg" data-a="pedit" data-i="${i}">${x.g==null?(x.busy?'…':'? g'):esc(x.g)+' g'}</button>`}<button class="x" data-a="pdel" data-i="${i}" aria-label="Remove">×</button></div>`).join('')}</section>`;
-}
-async function webProtein(raw){
-  if(typeof WEBFOOD!=='function')return null;
-  try{return await WEBFOOD(raw)}catch(e){return null}
-}
-function addFood(raw){
-  raw=raw.trim();if(!raw)return;
-  const P=protState(),gu=guessProtein(raw),it={n:raw,g:gu?gu.g:null,src:gu?gu.src:null};
-  P.items.push(it);
-  if(!gu){it.busy=1;webProtein(raw).then(r=>{delete it.busy;if(r){it.g=r.g;it.src=r.src}save();render()})}
-  save();render();
-}
-document.addEventListener('submit',e=>{if(e.target.dataset.f==='pform'){e.preventDefault();const i=$('#pin');addFood(i.value);setTimeout(()=>{const n=$('#pin');if(n)n.focus()},0)}});
-document.addEventListener('change',e=>{const t=e.target;if(t.classList&&t.classList.contains('pgi')){const P=protState(),it=P.items[+t.dataset.i];if(it){const g=parseInt(t.value,10);if(g>=0){it.g=g;it.src='you';(S.pfoods||(S.pfoods={}))[norm(it.n)]=g}}pEdit=-1;save();render()}});
-
-async function WEBFOOD(raw){
-  const {s,mult,grams}=parseFood(raw);
-  const r=await fetch('https://api.nal.usda.gov/fdc/v1/foods/search?api_key=DEMO_KEY&pageSize=3&dataType='+encodeURIComponent('Survey (FNDDS)')+'&query='+encodeURIComponent(s));
-  if(!r.ok)return null;const j=await r.json(),f=j.foods&&j.foods[0];if(!f)return null;
-  const pn=(f.foodNutrients||[]).find(n=>n.nutrientId===1003||/^Protein/.test(n.nutrientName||''));if(!pn)return null;
-  let gw=grams;
-  if(gw==null){const ms=(f.foodMeasures||[]).filter(m=>m.gramWeight).sort((a,b)=>(a.rank||99)-(b.rank||99));const m=ms.find(m=>!/not specified/i.test(m.disseminationText||''))||ms[0];gw=(m?m.gramWeight:150)*mult}
-  return{g:Math.round(pn.value*gw/100),src:String(f.description||'').toLowerCase().slice(0,40)};
-}
 function streak(){
   const days=new Set(S.log.map(s=>s.date));
   if(Object.values(S.cur.sets).some(a=>a.length))days.add(S.cur.date);
@@ -1240,7 +947,7 @@ function renderDone(e){
   const kind=Object.values(e.sets).some(a=>a.length)&&e.day!=='C'?'lift':e.cardio?'cardio':'stretch';
   const big=stamp(new Date(e.date+'T12:00').getDay(),kind,ml||st||1,ml);
   const card=window.LL&&LL.post?LL.post(justFin?'gym':''):'';
-  $('#list').innerHTML=giftCard()+(cheerCard()||finishCard())+card+`<section class="ex ticket${card?' np':''}"><div class="tkh"><small>${esc(new Date(e.date+'T12:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}))}</small><h2>${e.day==='C'?'Cardio':'Day '+e.day} done</h2><div>${sub}</div></div>${card?'':`<div class="bigst${justFin?' hit':''}">${big}</div>`}${rows.map((r,i)=>{const x=xs[i-(rows.length-xs.length)];return i===0?`<button class="srow sbtn" data-a="dstretch"><span>${r[0]}</span><b>${r[1]}</b></button>`:`<div class="srow"><span>${r[0]}</span><b>${x&&pr(x)?spark():''}${r[1]}</b></div>`}).join('')}<button class="reopen" data-a="reopen">Reopen today</button></section><button class="next" data-a="peek" data-i="${S.idx%7}" data-force="1">Tomorrow: ${nx==='C'?'Cardio':'Day '+nx} ›</button>`+protHTML();
+  $('#list').innerHTML=giftCard()+(cheerCard()||finishCard())+card+`<section class="ex ticket${card?' np':''}"><div class="tkh"><small>${esc(new Date(e.date+'T12:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}))}</small><h2>${e.day==='C'?'Cardio':'Day '+e.day} done</h2><div>${sub}</div></div>${card?'':`<div class="bigst${justFin?' hit':''}">${big}</div>`}${rows.map((r,i)=>{const x=xs[i-(rows.length-xs.length)];return i===0?`<button class="srow sbtn" data-a="dstretch"><span>${r[0]}</span><b>${r[1]}</b></button>`:`<div class="srow"><span>${r[0]}</span><b>${x&&pr(x)?spark():''}${r[1]}</b></div>`}).join('')}<button class="reopen" data-a="reopen">Reopen today</button></section><button class="next" data-a="peek" data-i="${S.idx%7}" data-force="1">Tomorrow: ${nx==='C'?'Cardio':'Day '+nx} ›</button>`;
   justFin=false;
   $('#fin').hidden=true;
 }
@@ -1266,7 +973,7 @@ $('#cal').hidden=tab!=='cal';if(tab==='cal')$('#cal').innerHTML=calHTML();$('#po
   tot=xs.length+1+(day==='C'?1:0);
   done=xs.filter(x=>(S.cur.sets[x.id]||[]).length>=plan(x)).length+(S.cur.stretch?1:0)+(S.cur.cardio?1:0);
   const begun=Object.values(S.cur.sets).some(a=>a.length)||S.cur.stretch||S.cur.cardio,all=done>=tot;
-  $('#list').innerHTML=giftCard()+(lapseCard()||cheerCard())+stc+cdc+xs.map(card).join('')+(begun&&!all?`<button class="next finl" data-a="fin">Finish</button>`:'')+protHTML();
+  $('#list').innerHTML=giftCard()+(lapseCard()||cheerCard())+stc+cdc+xs.map(card).join('')+(begun&&!all?`<button class="next finl" data-a="fin">Finish</button>`:'');
   ring(done,tot);
   $('#rtxt').textContent=done+'/'+tot;
   $('#fin').textContent='Finish';
@@ -1350,8 +1057,6 @@ document.addEventListener('click',e=>{
   if(a==='dstretch'){const e=doneToday();if(e){e.stretch=!e.stretch;save();render()}return}
   if(a==='reopen'){const e=doneToday();if(e){S.log.pop();S.idx=Math.max(0,S.idx-1);S.cur={day:e.day,date:e.date,...(e.alt?{alt:e.alt}:{}),sets:e.sets||{},extra:{},stretch:!!e.stretch,cardio:e.cardio||0,started:1,t0:e.m?Date.now()-e.m*6e4:0};save();render()}return}
   if(a==='pill'){if(b.classList.contains('pop'))return;b.classList.add('pop');snd('pill');buzz([10,50,20]);setTimeout(()=>{S.medsDate=today();save();render();document.dispatchEvent(new Event('ll:pill'))},700);return}
-  if(a==='pdel'){protState().items.splice(+b.dataset.i,1);pEdit=-1;save();render();return}
-  if(a==='pedit'){pEdit=+b.dataset.i;render();const i=document.querySelector('.pgi');if(i){i.focus();i.select()}return}
   if(a==='unpeek'){peek=null;tab='today';render();return}
   if(a==='cal'){showCal=!showCal;render();return}
   if(a==='calnav'){let [y,m]=calM;m+=+b.dataset.d;if(m<0){m=11;y--}if(m>11){m=0;y++}calM=[y,m];render();return}
@@ -1528,7 +1233,7 @@ document.addEventListener('submit',e=>{if(e.target.dataset.f!=='cform')return;e.
   pull().then(()=>{render();toast(locked?'Sync code doesn’t match':'Synced')});document.dispatchEvent(new Event('ll:code'))});
 window.LL={streakPick,ENV,dbUrl,sCode,snd,haptic,hw,stamp,toast,esc,pad,today,HOUR,scene:()=>$('#scene').innerHTML,gym:()=>{const e=doneToday();if(!e)return null;const lift=Object.values(e.sets||{}).some(a=>a.length)&&e.day!=='C',ml=mileOf(e.date);return{t:e.day==='C'?'Cardio':'Day '+e.day,m:e.day==='C'?e.cardio||e.m:e.m,s:stamp(new Date(e.date+'T12:00').getDay(),lift?'lift':e.cardio?'cardio':'stretch',ml||streak()||1,ml)}},redraw:()=>render(),meds:()=>S.medsDate===today()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)applyHol()});
-const VER='20270102-030509';
+const VER='20270102-064542';
 // saves the new version, then reloads into it. Does nothing until the new page is really being served
 async function getUpdate(v){
   const r=await fetch('index.html?u='+v,{cache:'reload'});if(!r.ok)return false;const t=await r.clone().text();if(!t.includes("VER='"+v+"'"))return false;
@@ -1587,6 +1292,6 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 }
 </script>
-<script src="writing/places.js?v=20270102-030509"></script>
-<script src="writing/writing.js?v=20270102-030509"></script>
+<script src="writing/places.js?v=20270102-064542"></script>
+<script src="writing/writing.js?v=20270102-064542"></script>
 </body></html>
