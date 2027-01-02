@@ -67,7 +67,7 @@ const css=document.createElement('style');css.id='wcss';css.textContent=`
 #sky .side,#wsky .side{position:absolute;bottom:44px;left:max(20px,calc(50% - 260px));height:40px;border:0;border-radius:21px 18px 22px 17px;padding:0 15px 0 11px;background:light-dark(#fffaf0,#2b3347);color:light-dark(#54432f,#f6ecd6);font:500 15px var(--f);display:flex;align-items:center;gap:6px;box-shadow:0 2px 0 rgba(0,0,0,.14);z-index:3}
 .side::after{content:"";position:absolute;inset:-5px}.side svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
 #wsky{position:relative;height:calc(232px + env(safe-area-inset-top));overflow:hidden;background:var(--wall);color:var(--wk)}#wsky>svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:218px;display:block}
-#wside nav{grid-template-columns:repeat(4,minmax(0,1fr))}#wside .tab.on span{background:#b99bf0;color:#2f2452;box-shadow:0 2px 0 #8e70c9}
+#wside nav{grid-template-columns:repeat(3,minmax(0,1fr))}#wside .tab.on span{background:#b99bf0;color:#2f2452;box-shadow:0 2px 0 #8e70c9}
 #wclock small{font-size:20px;margin-left:5px;letter-spacing:0}#wclock i{font-style:normal;animation:blink 2s steps(2,jump-none) infinite}
 .wr #toast{background:#b99bf0;color:#2f2452}
 .fst{background:var(--sun);color:var(--sunink);border-color:transparent}.stc h2{line-height:1.2}
@@ -89,11 +89,11 @@ const css=document.createElement('style');css.id='wcss';css.textContent=`
 .steam{animation:stm 3.2s ease-in-out infinite}.steam+.steam{animation-delay:1.3s}@keyframes stm{0%{transform:translateY(5px);opacity:0}40%{opacity:.7}100%{transform:translateY(-8px);opacity:0}}
 `;document.head.appendChild(css);
 const ic=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`,PEN='<path d="M4 20l1-5L16 4l4 4L9 19zM13.5 6.5l4 4"/>',DB1='<path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10"/>';
-const TABS=[['today','Today',PEN],['stamps','Stamps','<path d="M9 13c0-3-2-4-2-6a5 5 0 0 1 10 0c0 2-2 3-2 6M5 17a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4zM5 20.5h14"/>'],['pages','Pages','<path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM14 3v5h5M8.500 13h7M8.500 17h5"/>'],['more','More','<path d="M5 7h14M5 12h14M5 17h14"/>']];
+const TABS=[['today','Today',PEN],['stamps','Stamps','<path d="M9 13c0-3-2-4-2-6a5 5 0 0 1 10 0c0 2-2 3-2 6M5 17a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4zM5 20.5h14"/>'],['pages','Pages','<path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM14 3v5h5M8.500 13h7M8.500 17h5"/>']];
 const gs=$('#gside'),el=document.createElement('div');el.id='wside';
 el.innerHTML=`<div id="wsky"><svg id="room" viewBox="0 0 390 218" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg><div class="skyt"><div id="wgreet" style="font:500 16px var(--f)"></div><div id="wclock" style="font:600 62px/1 var(--f);letter-spacing:-.5px;margin:1px 0 3px;font-variant-numeric:tabular-nums"></div><div id="wdate" style="font:500 15px var(--f)"></div></div><button class="side" data-w="flip">${ic(DB1)}Gym</button></div>
 <div class="wrap"><header><div><div class="tl"><h1 id="wtitle">Writing</h1><button id="whol" data-w="hol"></button></div><div id="wmeta" style="color:var(--mute);font-size:15px;font-weight:600"></div></div><svg class="ring" viewBox="0 0 84 84" aria-hidden="true"><g id="wdots"></g><text id="wr" style="font-size:17px" x="42" y="48" text-anchor="middle"></text></svg></header>
-<nav>${TABS.map(t=>`<button class="tab" data-w="tab" data-t="${t[0]}"><span>${ic(t[2])}</span>${t[1]}</button>`).join('')}</nav><div id="wpage"></div></div>`;
+<nav>${TABS.map(t=>`<button class="tab" data-w="tab" data-t="${t[0]}"><span>${ic(t[2])}</span>${t[1]}</button>`).join('')}</nav><div id="wpage"></div><button class="morel" data-w="tab" data-t="more" id="wmore">More</button></div>`;
 gs.after(el);
 {const b=document.createElement('button');b.className='side';b.dataset.w='flip';b.id='tow';b.innerHTML=ic(PEN)+'Writing';$('#sky').appendChild(b)}
 
@@ -173,7 +173,7 @@ function render(){
   $('#wmeta').textContent=(full()?'Done':'Today')+(s?` · ${s}-day streak`:'');ring();
   const g=$('#hol'),h=$('#whol');h.hidden=g.hidden;h.innerHTML=g.innerHTML;h.setAttribute('aria-label',g.getAttribute('aria-label')||'');
   el.querySelectorAll('.tab').forEach(b=>{const o=b.dataset.t===tab;b.classList.toggle('on',o);b.setAttribute('aria-pressed',o)});
-  $('#wpage').innerHTML=tab==='stamps'?vStamps():tab==='pages'?vPages():tab==='more'?vMore():vToday();
+  $('#wmore').hidden=tab==='more';$('#wpage').innerHTML=tab==='stamps'?vStamps():tab==='pages'?vPages():tab==='more'?vMore():vToday();
   room();tick();
 }
 function ring(){
@@ -206,7 +206,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-w]');if(!b)return;const w=b.dataset.w,k=b.dataset.k,bz=m=>{if(!b.dataset.hp)haptic(m)};
   if(w==='flip'){flip(!on,true);return}
   if(w==='hol'){$('#hol').click();return}
-  if(w==='tab'){const o=TABS.map(t=>t[0]),bk=o.indexOf(b.dataset.t)<o.indexOf(tab);if(tab===b.dataset.t)return;tab=b.dataset.t;snd('page');bz(6);render();const p=$('#wpage');p.style.transformOrigin=bk?'100% 50%':'0 50%';p.style.animation='none';void p.offsetWidth;p.style.animation=(bk?'turnb':'turn')+' .42s cubic-bezier(.25,.8,.35,1)';return}
+  if(w==='tab'){const o=TABS.map(t=>t[0]).concat('more'),bk=o.indexOf(b.dataset.t)<o.indexOf(tab);if(tab===b.dataset.t)return;tab=b.dataset.t;if(tab==='more')scrollTo(0,0);snd('page');bz(6);render();const p=$('#wpage');p.style.transformOrigin=bk?'100% 50%':'0 50%';p.style.animation='none';void p.offsetWidth;p.style.animation=(bk?'turnb':'turn')+' .42s cubic-bezier(.25,.8,.35,1)';return}
   if(w==='warm'){const d=doneT(),c=d||cur();c.warm=c.warm?0:1;c.t=Date.now();if(c.warm)snd('check');bz();save();render();return}
   if(w==='letter'){ls('llwletter',today());letAnim=true;snd('open');bz();render();return}
   if(w==='sfin'){finish(true);return}
